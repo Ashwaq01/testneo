@@ -1,0 +1,2287 @@
+<html lang="ar" dir="rtl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>NEO-CODE // HYLIOX EDITION — FULL PROTOCOL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&amp;family=Share+Tech+Mono&amp;family=Rajdhani:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#050309; --bg2:#0a0514; --panel:#0f071c; --panel2:#140926;
+      --line:rgba(168,85,247,0.15); --line2:rgba(255,215,0,0.12);
+      --purple:#a855f7; --purple2:#7c3aed; --purple3:#c084fc;
+      --gold:#ffd700; --gold2:#ffae00;
+      --cyan:#66f0ff; --cyan2:#00d4ff;
+      --text:#f0eeff; --muted:#9896b0; --silver:#cccad8;
+      --danger:#ff4d6d; --success:#2fff8f; --success2:#00cc6a;
+      --shadow-p:0 0 30px rgba(168,85,247,.3);
+      --shadow-g:0 0 20px rgba(255,215,0,.2);
+      --shadow-c:0 0 20px rgba(102,240,255,.2);
+      --radius:20px; --radius2:14px;
+      --font-main:'Cairo',sans-serif;
+      --font-mono:'Share Tech Mono',monospace;
+      --font-raj:'Rajdhani',sans-serif;
+      --transition:all .3s cubic-bezier(.4,0,.2,1);
+    }
+    * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+    html,body { height:100%; scroll-behavior:smooth; }
+    body { background:var(--bg); color:var(--text); font-family:var(--font-main); overflow-x:hidden; font-size:16px; line-height:1.6; }
+    #matrix-canvas { position:fixed; inset:0; z-index:0; opacity:.18; pointer-events:none; }
+    body::after { content:''; position:fixed; inset:0; z-index:1; pointer-events:none; background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.06) 2px,rgba(0,0,0,.06) 4px); }
+    
+    #topbar { position:fixed; top:0; left:0; right:0; z-index:200; background:linear-gradient(90deg,rgba(5,3,9,.97),rgba(10,5,20,.97)); border-bottom:1px solid rgba(168,85,247,.2); padding:0 24px; height:48px; display:flex; align-items:center; justify-content:space-between; backdrop-filter:blur(10px); font-family:var(--font-mono); font-size:.78rem; letter-spacing:.5px; }
+    .tb-brand { color:var(--purple); font-size:.85rem; font-weight:700; letter-spacing:3px; text-shadow:0 0 10px rgba(168,85,247,.6); }
+    .tb-stats { display:flex; gap:22px; align-items:center; }
+    .tb-stat { display:flex; align-items:center; gap:7px; }
+    .tb-dot { width:8px; height:8px; border-radius:50%; animation:pulse-dot 2s infinite; }
+    .tb-dot.purple { background:var(--purple); box-shadow:0 0 8px var(--purple); }
+    .tb-dot.gold { background:var(--gold); box-shadow:0 0 8px var(--gold); }
+    .tb-dot.cyan { background:var(--cyan); box-shadow:0 0 8px var(--cyan); }
+    .tb-label { color:var(--muted); }
+    .tb-val { color:#fff; font-weight:700; }
+    @keyframes pulse-dot { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:.5; transform:scale(.7); } }
+    .tb-time { color:var(--muted); font-size:.72rem; letter-spacing:2px; }
+    
+    .app { position:relative; z-index:2; width:min(1500px,96%); margin:0 auto; padding:72px 0 40px; }
+    .view { display:none; opacity:0; transform:translateY(16px); transition:opacity .4s ease,transform .4s ease; }
+    .view.active { display:block; opacity:1; transform:translateY(0); }
+    
+    .btn { border:none; border-radius:var(--radius2); padding:14px 26px; font-family:var(--font-main); font-size:1rem; font-weight:700; cursor:pointer; transition:var(--transition); position:relative; overflow:hidden; }
+    .btn::before { content:''; position:absolute; inset:0; background:rgba(255,255,255,.06); opacity:0; transition:.2s; }
+    .btn:hover::before { opacity:1; }
+    .btn:active { transform:scale(.97); }
+    .btn-primary { background:linear-gradient(135deg,var(--purple),#d946ef); color:#fff; box-shadow:0 0 24px rgba(168,85,247,.4); }
+    .btn-primary:hover { box-shadow:0 0 40px rgba(168,85,247,.65); transform:translateY(-2px); }
+    .btn-gold { background:linear-gradient(135deg,rgba(255,215,0,.15),rgba(255,174,0,.1)); color:var(--gold); border:1px solid rgba(255,215,0,.3); }
+    .btn-gold:hover { background:linear-gradient(135deg,rgba(255,215,0,.25),rgba(255,174,0,.18)); box-shadow:0 0 24px rgba(255,215,0,.3); transform:translateY(-2px); }
+    .btn-dark { background:rgba(255,255,255,.05); color:var(--silver); border:1px solid rgba(255,255,255,.08); }
+    .btn-dark:hover { border-color:rgba(168,85,247,.4); color:#fff; }
+    .btn-cyan { background:linear-gradient(135deg,rgba(102,240,255,.12),rgba(0,212,255,.08)); color:var(--cyan); border:1px solid rgba(102,240,255,.25); }
+    .btn-cyan:hover { box-shadow:var(--shadow-c); transform:translateY(-2px); }
+    .btn:disabled { opacity:.35; pointer-events:none; }
+    
+    .panel { background:linear-gradient(160deg,rgba(15,7,28,.96),rgba(8,4,16,.97)); border:1px solid var(--line); border-radius:var(--radius); position:relative; overflow:hidden; }
+    .panel::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(168,85,247,.05),transparent 40%,rgba(255,215,0,.03)); pointer-events:none; }
+    .panel-glow { box-shadow:var(--shadow-p),inset 0 0 60px rgba(168,85,247,.03); }
+    .panel-gold-glow { box-shadow:var(--shadow-g),inset 0 0 40px rgba(255,215,0,.03); }
+    
+    .sec-label { font-family:var(--font-mono); font-size:.7rem; letter-spacing:3px; color:var(--purple3); margin-bottom:6px; text-transform:uppercase; }
+    .sec-title { font-size:2.2rem; font-weight:900; line-height:1.2; margin-bottom:10px; }
+    .sec-sub { color:var(--muted); line-height:1.9; font-size:1.05rem; }
+    
+    /* INTRO */
+    #intro-view { padding-top:24px; }
+    .intro-wrap { display:grid; grid-template-columns:1fr 380px; gap:24px; align-items:start; }
+    .intro-main { padding:44px 48px; }
+    .intro-badge { display:inline-flex; align-items:center; gap:10px; padding:8px 18px; border-radius:999px; background:rgba(168,85,247,.12); border:1px solid rgba(168,85,247,.25); color:var(--purple3); font-family:var(--font-mono); font-size:.78rem; letter-spacing:2px; margin-bottom:28px; }
+    .intro-badge-dot { width:7px; height:7px; border-radius:50%; background:var(--purple); animation:pulse-dot 1.4s infinite; }
+    .intro-title { font-size:3.2rem; font-weight:900; line-height:1.15; margin-bottom:24px; }
+    .intro-title .word-neo { color:var(--purple); text-shadow:0 0 30px rgba(168,85,247,.5); }
+    .intro-title .word-code { color:var(--gold); text-shadow:0 0 30px rgba(255,215,0,.4); }
+    .intro-story { color:var(--silver); line-height:2.1; font-size:1.08rem; margin-bottom:32px; }
+    .intro-story p { margin-bottom:14px; }
+    .intro-story .story-hi { color:#fff; font-weight:700; }
+    .intro-actions { display:flex; gap:16px; flex-wrap:wrap; margin-top:32px; }
+    .intro-side { display:flex; flex-direction:column; gap:20px; }
+    .stats-card { padding:28px; }
+    .stats-card-title { font-family:var(--font-mono); color:var(--gold); font-size:.8rem; letter-spacing:3px; margin-bottom:22px; }
+    .stat-item { margin-bottom:20px; }
+    .stat-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:.95rem; }
+    .stat-row-val { font-family:var(--font-mono); font-weight:700; }
+    .stat-row-val.purple { color:var(--purple); }
+    .stat-row-val.gold { color:var(--gold); }
+    .stat-row-val.cyan { color:var(--cyan); }
+    .bar { height:10px; border-radius:999px; background:rgba(255,255,255,.06); overflow:hidden; border:1px solid rgba(255,255,255,.04); }
+    .bar-fill { height:100%; border-radius:999px; transition:width .6s cubic-bezier(.4,0,.2,1); }
+    .bar-fill.purple { background:linear-gradient(90deg,var(--purple2),var(--purple3)); }
+    .bar-fill.gold { background:linear-gradient(90deg,var(--gold2),var(--gold)); }
+    .bar-fill.cyan { background:linear-gradient(90deg,var(--cyan2),var(--cyan)); }
+    .missions-card { padding:24px; }
+    .mission-list { display:flex; flex-direction:column; gap:8px; margin-top:14px; max-height:320px; overflow-y:auto; }
+    .mission-list::-webkit-scrollbar { width:4px; }
+    .mission-list::-webkit-scrollbar-track { background:rgba(255,255,255,.03); }
+    .mission-list::-webkit-scrollbar-thumb { background:rgba(168,85,247,.3); border-radius:999px; }
+    .mission-list-item { display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:10px; background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.05); font-size:.88rem; color:var(--muted); transition:var(--transition); }
+    .mission-list-item.done { border-color:rgba(47,255,143,.18); color:var(--silver); }
+    .mission-list-item.locked { opacity:.4; }
+    .mli-icon { font-size:1rem; flex-shrink:0; }
+    .mli-name { flex:1; }
+    .mli-status { font-family:var(--font-mono); font-size:.65rem; padding:3px 9px; border-radius:999px; }
+    .mli-status.done { background:rgba(47,255,143,.12); color:var(--success); }
+    .mli-status.avail { background:rgba(168,85,247,.12); color:var(--purple3); }
+    .mli-status.lock { background:rgba(255,255,255,.05); color:var(--muted); }
+    
+    /* MAP */
+    #map-view { padding-top:24px; }
+    .map-layout { display:grid; grid-template-columns:1fr 400px; gap:24px; }
+    .map-main { padding:36px 40px; }
+    .map-header { margin-bottom:28px; }
+    .stations-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px; max-height:560px; overflow-y:auto; padding-right:6px; }
+    .stations-grid::-webkit-scrollbar { width:4px; }
+    .stations-grid::-webkit-scrollbar-track { background:rgba(255,255,255,.03); }
+    .stations-grid::-webkit-scrollbar-thumb { background:rgba(168,85,247,.3); border-radius:999px; }
+    .station-card { background:linear-gradient(160deg,rgba(20,9,38,.95),rgba(12,6,22,.96)); border:1px solid rgba(255,255,255,.07); border-radius:var(--radius); padding:22px; cursor:pointer; transition:var(--transition); position:relative; overflow:hidden; min-height:170px; display:flex; flex-direction:column; }
+    .station-card::after { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(168,85,247,.07),transparent); opacity:0; transition:.3s; }
+    .station-card:hover::after, .station-card.selected::after { opacity:1; }
+    .station-card.unlocked { border-color:rgba(168,85,247,.2); }
+    .station-card.unlocked:hover { transform:translateY(-4px); border-color:rgba(168,85,247,.55); box-shadow:0 8px 40px rgba(168,85,247,.25); }
+    .station-card.selected { transform:translateY(-4px); border-color:var(--gold); box-shadow:0 8px 40px rgba(255,215,0,.2); }
+    .station-card.completed { border-color:rgba(47,255,143,.2); }
+    .station-card.locked { opacity:.4; pointer-events:none; filter:grayscale(.6); }
+    .sc-num { font-family:var(--font-mono); color:var(--gold); font-size:.72rem; letter-spacing:2px; margin-bottom:10px; }
+    .sc-icon { font-size:2.2rem; margin-bottom:10px; }
+    .sc-name { font-size:1rem; font-weight:800; margin-bottom:5px; flex:1; }
+    .sc-sub { color:var(--muted); font-size:.85rem; }
+    .sc-badge { font-family:var(--font-mono); font-size:.65rem; padding:3px 9px; border-radius:999px; margin-top:10px; display:inline-block; }
+    .sc-badge.done { background:rgba(47,255,143,.12); color:var(--success); }
+    .sc-badge.ready { background:rgba(168,85,247,.12); color:var(--purple3); }
+    .sc-badge.locked { background:rgba(255,255,255,.05); color:var(--muted); }
+    .sc-lock-icon { position:absolute; top:16px; left:16px; font-size:1rem; opacity:.5; }
+    .map-actions { margin-top:24px; display:flex; gap:14px; justify-content:space-between; align-items:center; }
+    .map-detail { padding:28px; }
+    .detail-empty { text-align:center; padding:40px 20px; color:var(--muted); font-size:.95rem; }
+    .detail-empty-icon { font-size:3rem; margin-bottom:16px; opacity:.4; }
+    .map-detail-title { font-size:1.5rem; font-weight:800; color:var(--gold); margin-bottom:8px; }
+    .map-detail-theme { font-family:var(--font-mono); font-size:.72rem; color:var(--cyan); letter-spacing:2px; margin-bottom:18px; }
+    .map-detail-body { color:var(--silver); line-height:2; font-size:.97rem; }
+    .map-detail-vocab { margin-top:18px; padding:16px; border-radius:12px; background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.06); }
+    .mdv-title { font-family:var(--font-mono); font-size:.68rem; letter-spacing:2px; color:var(--purple3); margin-bottom:10px; }
+    .vocab-chips { display:flex; flex-wrap:wrap; gap:7px; }
+    .vocab-chip { padding:4px 11px; border-radius:8px; background:rgba(168,85,247,.1); border:1px solid rgba(168,85,247,.2); color:var(--purple3); font-size:.82rem; }
+    .map-detail-phases { margin-top:18px; }
+    .mdp-title { font-family:var(--font-mono); font-size:.68rem; letter-spacing:2px; color:var(--gold); margin-bottom:10px; }
+    .phase-list { display:flex; flex-direction:column; gap:7px; }
+    .phase-item { display:flex; align-items:center; gap:8px; font-size:.88rem; color:var(--muted); }
+    .phase-item-dot { width:5px; height:5px; border-radius:50%; background:var(--purple); flex-shrink:0; }
+    
+    /* SCENARIO */
+    #scenario-view { padding-top:24px; }
+    .scenario-wrap { display:grid; grid-template-columns:1fr 320px; gap:24px; align-items:start; }
+    .scenario-main { padding:40px; }
+    .scenario-badge { font-family:var(--font-mono); font-size:.7rem; letter-spacing:3px; color:var(--gold); margin-bottom:18px; display:flex; align-items:center; gap:10px; }
+    .scenario-badge::before { content:''; width:28px; height:1px; background:var(--gold); opacity:.5; }
+    .scenario-title-en { font-family:var(--font-raj); font-size:1.9rem; font-weight:700; color:var(--cyan); letter-spacing:1px; margin-bottom:7px; }
+    .scenario-title-ar { font-size:1.4rem; font-weight:800; color:#fff; margin-bottom:22px; }
+    .scenario-story { background:rgba(255,255,255,.025); border:1px solid rgba(255,255,255,.06); border-radius:var(--radius2); padding:26px; line-height:2.2; color:var(--silver); font-size:1.03rem; margin-bottom:24px; position:relative; }
+    .scenario-story::before { content:'"'; position:absolute; top:-10px; right:18px; font-size:4.5rem; color:rgba(168,85,247,.15); font-family:Georgia,serif; line-height:1; }
+    .scenario-story p { margin-bottom:10px; }
+    .scenario-story p:last-child { margin-bottom:0; }
+    .scenario-actions { display:flex; gap:14px; justify-content:space-between; align-items:center; margin-top:24px; }
+    .scenario-side { display:flex; flex-direction:column; gap:16px; }
+    .intel-card { padding:22px; }
+    .intel-title { font-family:var(--font-mono); font-size:.68rem; letter-spacing:2px; color:var(--cyan); margin-bottom:14px; }
+    .intel-list { display:flex; flex-direction:column; gap:9px; }
+    .intel-item { display:flex; align-items:flex-start; gap:9px; font-size:.9rem; color:var(--silver); padding:9px 11px; border-radius:9px; background:rgba(255,255,255,.025); border:1px solid rgba(255,255,255,.05); }
+    .intel-bullet { width:5px; height:5px; border-radius:50%; background:var(--cyan); flex-shrink:0; margin-top:7px; }
+    .obj-card { padding:22px; }
+    .obj-title { font-family:var(--font-mono); font-size:.68rem; letter-spacing:2px; color:var(--purple3); margin-bottom:14px; }
+    .obj-list { display:flex; flex-direction:column; gap:7px; }
+    .obj-item { display:flex; align-items:center; gap:9px; font-size:.88rem; color:var(--muted); padding:9px 12px; border-radius:9px; background:rgba(255,255,255,.02); border:1px solid rgba(255,255,255,.04); }
+    .obj-num { font-family:var(--font-mono); font-size:.72rem; color:var(--purple); min-width:22px; }
+    
+    /* GAME VIEW */
+    #game-view { padding-top:24px; }
+    .mission-header { padding:20px 28px; display:flex; align-items:center; justify-content:space-between; gap:18px; margin-bottom:20px; }
+    .mh-left { display:flex; align-items:center; gap:18px; }
+    .mh-code { font-family:var(--font-mono); font-size:.72rem; letter-spacing:3px; color:var(--gold); margin-bottom:3px; }
+    .mh-name { font-size:1.3rem; font-weight:800; }
+    .mh-theme { padding:7px 16px; border-radius:999px; background:rgba(102,240,255,.08); border:1px solid rgba(102,240,255,.2); color:var(--cyan); font-family:var(--font-mono); font-size:.72rem; letter-spacing:2px; }
+    .phase-stepper { display:flex; gap:8px; margin-bottom:20px; }
+    .ps-step { flex:1; padding:13px 8px; border-radius:var(--radius2); background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.06); text-align:center; font-size:.85rem; color:var(--muted); transition:var(--transition); position:relative; overflow:hidden; }
+    .ps-step::after { content:''; position:absolute; bottom:0; left:0; right:0; height:2px; background:linear-gradient(90deg,var(--purple),var(--gold)); transform:scaleX(0); transition:.3s; }
+    .ps-step.active { border-color:rgba(168,85,247,.45); color:#fff; background:rgba(168,85,247,.1); }
+    .ps-step.active::after { transform:scaleX(1); }
+    .ps-step.done { border-color:rgba(47,255,143,.25); color:var(--success); }
+    
+    .gameplay-layout { display:grid; grid-template-columns:1fr 300px; gap:20px; }
+    .game-terminal { min-height:580px; padding:30px; display:flex; flex-direction:column; }
+    .gt-header { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:24px; gap:14px; }
+    .gt-phase-label { font-family:var(--font-mono); font-size:.68rem; letter-spacing:3px; color:var(--purple3); margin-bottom:5px; }
+    .gt-title { font-size:1.5rem; font-weight:800; color:var(--gold); }
+    .gt-sub { color:var(--muted); font-size:.92rem; margin-top:3px; }
+    .game-content { flex:1; }
+    
+    /* DIALOGUE STREAM */
+    .dialogue-stream { display:flex; flex-direction:column; gap:18px; }
+    .dialogue-card { padding:20px; border-radius:var(--radius2); background:rgba(26,12,44,.8); border:1px solid rgba(168,85,247,.12); transition:.2s; animation:slide-in .4s ease both; }
+    .dialogue-card:hover { border-color:rgba(255,215,0,.2); }
+    @keyframes slide-in { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+    .speaker-tag { display:inline-flex; padding:4px 13px; border-radius:999px; background:rgba(168,85,247,.12); color:var(--gold); font-family:var(--font-mono); font-size:.68rem; letter-spacing:2px; margin-bottom:12px; }
+    .en-line { font-size:1.2rem; font-weight:800; line-height:1.8; color:#fff; }
+    .ar-line { margin-top:9px; color:var(--muted); line-height:2; font-size:.97rem; }
+    .grammar-card { margin-top:22px; padding:20px; border-radius:var(--radius2); background:linear-gradient(135deg,rgba(255,215,0,.06),rgba(168,85,247,.04)); border:1px solid rgba(255,215,0,.15); }
+    .grammar-card-title { color:var(--gold); font-size:1.05rem; font-weight:800; margin-bottom:10px; display:flex; align-items:center; gap:7px; }
+    .grammar-card-body { color:var(--silver); line-height:2; font-size:.97rem; }
+    
+    /* HOVER SYSTEM FOR DICTIONARY TRIGGER */
+    .iw { color:var(--cyan); cursor:pointer; font-weight:800; border-bottom:1px dashed rgba(102,240,255,.4); transition:.2s; position:relative; }
+    .iw:hover { color:var(--gold); border-bottom-color:rgba(255,215,0,.5); text-shadow:0 0 10px rgba(255,215,0,.5); }
+    
+    #tooltip { position:fixed; z-index:9999; width:265px; background:linear-gradient(160deg,#180c2e,#0f071c); border:1px solid rgba(255,215,0,.25); border-radius:15px; padding:16px; display:none; box-shadow:0 20px 60px rgba(0,0,0,.6), 0 0 30px rgba(168,85,247,.2); pointer-events:none; text-align: right; }
+    .tip-word { color:var(--gold); font-weight:800; font-size:1rem; margin-bottom:3px; direction: ltr; text-align: left; }
+    .tip-pron { color:var(--cyan); font-size:.82rem; margin-bottom:7px; font-family:var(--font-mono); direction: ltr; text-align: left; }
+    .tip-ar { color:#fff; font-weight:700; margin-bottom:7px; }
+    .tip-def { color:var(--muted); line-height:1.8; font-size:.85rem; }
+    
+    /* MATCH SYSTEM */
+    .match-container { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .match-col { display:flex; flex-direction:column; gap:10px; }
+    .match-col-title { font-family:var(--font-mono); font-size:.67rem; letter-spacing:2px; color:var(--muted); margin-bottom:3px; text-align:center; }
+    .match-item { padding:14px; border-radius:var(--radius2); background:rgba(24,13,38,.9); border:1px solid rgba(255,255,255,.07); color:var(--silver); font-weight:700; cursor:pointer; transition:var(--transition); text-align:center; font-size:.92rem; }
+    .match-item:hover:not(.matched) { border-color:rgba(102,240,255,.4); color:var(--cyan); }
+    .match-item.sel { border-color:var(--gold); color:var(--gold); background:rgba(255,215,0,.08); box-shadow:0 0 16px rgba(255,215,0,.2); }
+    .match-item.matched { background:rgba(47,255,143,.08); border-color:rgba(47,255,143,.35); color:var(--success); pointer-events:none; animation:match-pulse .4s ease; }
+    .match-item.wrong-flash { animation:wrong-shake .35s ease; border-color:rgba(255,77,109,.5)!important; color:var(--danger)!important; }
+    @keyframes match-pulse { 0% { transform:scale(1) } 50% { transform:scale(1.04); box-shadow:0 0 24px rgba(47,255,143,.4) } 100% { transform:scale(1) } }
+    @keyframes wrong-shake { 0%,100% { transform:translateX(0) } 25% { transform:translateX(-8px) } 75% { transform:translateX(8px) } }
+    
+    /* SCRAMBLE — TRULY ENFORCED LTR FLUIDITY */
+    .scramble-prompt { padding:14px 18px; border-radius:var(--radius2); background:rgba(255,215,0,.06); border:1px solid rgba(255,215,0,.15); color:var(--gold); font-size:1.05rem; font-weight:700; margin-bottom:18px; text-align: right; }
+    .assembly-zone { min-height:60px; border:2px dashed rgba(168,85,247,.2); border-radius:var(--radius2); padding:12px; display:flex; flex-wrap:wrap; gap:9px; background:rgba(168,85,247,.03); margin-bottom:16px; transition:.2s; direction:ltr!important; text-align:left!important; justify-content: flex-start; }
+    .assembly-zone.highlight { border-color:rgba(168,85,247,.45); background:rgba(168,85,247,.06); }
+    .word-pool { display:flex; flex-wrap:wrap; gap:9px; direction:ltr!important; text-align:left!important; justify-content: flex-start; }
+    .word-chip { padding:9px 16px; border-radius:10px; background:rgba(24,13,38,.9); border:1px solid rgba(168,85,247,.2); color:#fff; font-weight:700; cursor:pointer; transition:var(--transition); font-size:.97rem; direction:ltr!important; }
+    .word-chip:hover { border-color:rgba(255,215,0,.4); color:var(--gold); transform:translateY(-2px); }
+    .word-chip.placed { opacity:.2; pointer-events:none; }
+    .word-chip.in-zone { border-color:rgba(102,240,255,.3); color:var(--cyan); }
+    .word-chip.correct-chip { border-color:rgba(47,255,143,.4); background:rgba(47,255,143,.08); color:var(--success); pointer-events:none; }
+    .word-chip.wrong-chip { border-color:rgba(255,77,109,.4); background:rgba(255,77,109,.08); color:var(--danger); }
+    
+    /* QUIZ SYSTEM */
+    .quiz-timer-wrap { height:6px; border-radius:999px; background:rgba(255,255,255,.06); overflow:hidden; margin-bottom:24px; }
+    .quiz-timer-bar { height:100%; border-radius:999px; background:linear-gradient(90deg,var(--purple),var(--gold)); transition:width .1s linear; width: 100%; }
+    .quiz-q-text { font-size:1.28rem; font-weight:800; line-height:1.9; color:#fff; margin-bottom:22px; text-align: right; }
+    .quiz-choices { display:flex; flex-direction:column; gap:11px; }
+    .quiz-opt { border:1px solid rgba(255,255,255,.07); background:rgba(22,12,36,.9); color:#fff; border-radius:var(--radius2); padding:16px 20px; text-align:right; cursor:pointer; font-family:var(--font-main); font-size:.97rem; font-weight:600; transition:var(--transition); position:relative; overflow:hidden; }
+    .quiz-opt:hover:not(:disabled) { border-color:rgba(168,85,247,.45); background:rgba(168,85,247,.08); transform:translateX(-4px); }
+    .quiz-opt.correct { border-color:rgba(47,255,143,.5); background:rgba(47,255,143,.1); color:var(--success); animation:correct-glow .5s ease; }
+    .quiz-opt.wrong { border-color:rgba(255,77,109,.5); background:rgba(255,77,109,.1); color:var(--danger); animation:wrong-shake .35s ease; }
+    @keyframes correct-glow { 0% { box-shadow:none } 50% { box-shadow:0 0 24px rgba(47,255,143,.4) } 100% { box-shadow:none } }
+    
+    /* VICTORY SCREEN */
+    .victory-wrap { text-align:center; padding:56px 28px; }
+    .victory-icon-wrap { width:96px; height:96px; border-radius:50%; background:linear-gradient(135deg,var(--purple),var(--gold)); display:flex; align-items:center; justify-content:center; font-size:2.6rem; margin:0 auto 24px; box-shadow:0 0 50px rgba(168,85,247,.5),0 0 100px rgba(255,215,0,.2); animation:victory-spin 1s ease both; }
+    @keyframes victory-spin { from { transform:scale(0) rotate(-180deg); opacity:0 } to { transform:scale(1) rotate(0); opacity:1 } }
+    .victory-title { font-size:2.2rem; font-weight:900; background:linear-gradient(135deg,var(--purple),var(--gold)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; margin-bottom:10px; }
+    .victory-sub { color:var(--muted); font-size:1rem; margin-bottom:28px; }
+    .rewards-row { display:flex; justify-content:center; gap:14px; flex-wrap:wrap; }
+    .reward-badge { padding:14px 20px; border-radius:var(--radius2); background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); animation:reward-pop .5s ease both; }
+    .reward-badge:nth-child(2) { animation-delay:.1s; }
+    .reward-badge:nth-child(3) { animation-delay:.2s; }
+    @keyframes reward-pop { from { transform:scale(0.5); opacity:0 } to { transform:scale(1); opacity:1 } }
+    .reward-val { font-size:1.5rem; font-weight:900; margin-bottom:4px; }
+    .reward-val.purple { color:var(--purple); }
+    .reward-val.gold { color:var(--gold); }
+    .reward-val.cyan { color:var(--cyan); }
+    .reward-lbl { color:var(--muted); font-size:.82rem; }
+    
+    /* AI PANEL */
+    .ai-panel { padding:24px; margin-top: 20px; }
+    .ap-header { display:flex; align-items:center; gap:10px; margin-bottom:16px; }
+    .ap-dot { width:7px; height:7px; border-radius:50%; background:var(--success); box-shadow:0 0 8px var(--success); animation:pulse-dot 2s infinite; }
+    .ap-title { color:var(--gold); font-size:1rem; font-weight:800; }
+    .ap-msg { color:var(--silver); line-height:2; font-size:.92rem; padding:14px; border-radius:11px; background:rgba(255,255,255,.025); border:1px solid rgba(255,255,255,.05); min-height:78px; text-align: right; }
+    
+    .action-bar { margin-top:24px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    .action-bar-right { display:flex; gap:10px; align-items:center; }
+    .hidden { display:none!important; }
+    .divider { height:1px; background:linear-gradient(90deg,transparent,rgba(168,85,247,.2),transparent); margin:18px 0; }
+    
+    @media(max-width:1100px){
+      .intro-wrap,.map-layout,.scenario-wrap,.gameplay-layout { grid-template-columns:1fr; }
+      .intro-side,.scenario-side { flex-direction:row; flex-wrap:wrap; }
+      .stats-card,.missions-card,.intel-card,.obj-card { flex:1; min-width:250px; }
+    }
+    @media(max-width:700px){
+      body { font-size:14px; }
+      .app { width:100%; padding:60px 0 28px; }
+      .intro-main,.map-main,.scenario-main,.game-terminal,.ai-panel { padding:20px; }
+      .intro-title { font-size:2rem; }
+      .phase-stepper { flex-direction:column; }
+      .match-container { grid-template-columns:1fr; gap:7px; }
+      .tb-stats { gap:12px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrix-canvas"></canvas>
+  <div id="tooltip">
+    <div class="tip-word" id="tip-word"></div>
+    <div class="tip-pron" id="tip-pron"></div>
+    <div class="tip-ar" id="tip-ar"></div>
+    <div class="tip-def" id="tip-def"></div>
+  </div>
+  
+  <div id="topbar">
+    <div class="tb-brand">◈ NEOCODE // HYLIOX — FULL PROTOCOL</div>
+    <div class="tb-stats">
+      <div class="tb-stat"><div class="tb-dot purple"></div><span class="tb-label">XP:</span><span class="tb-val" id="tb-xp">190</span></div>
+      <div class="tb-stat"><div class="tb-dot gold"></div><span class="tb-label">Vocabulary:</span><span class="tb-val" id="tb-vocab">4</span><span class="tb-label"> / 900</span></div>
+      <div class="tb-stat"><div class="tb-dot cyan"></div><span class="tb-label">Grammar:</span><span class="tb-val" id="tb-grammar">3</span><span class="tb-label"> / 25</span></div>
+    </div>
+    <div class="tb-time" id="tb-time">--:--:--</div>
+  </div><div class="app">
+
+  <section id="intro-view" class="view">
+    <div class="intro-wrap">
+      <div class="intro-main panel panel-glow">
+        <div class="intro-badge"><div class="intro-badge-dot"></div>CLASSIFIED // INTELLIGENCE PROTOCOL ACTIVE — A1 FULL EDITION</div>
+        <h1 class="intro-title">مرحباً في <span class="word-neo">NEO</span><span class="word-code">CODE</span></h1>
+        <div class="intro-story">
+          <p><span class="story-hi">العالم عام 2089.</span> المدن باتت شبكات رقمية معقّدة تُدار من غرف خوادم مُحصَّنة تحت الأرض. المعلومات هي السلاح الأخطر، والكلمات هي مفاتيح القفل.</p>
+          <p>أنت عميل مُجنَّد في وكالة <span class="story-hi">HYLIOX</span> للاستخبارات السيبرانية. مهمتك: اختراق منشأة بيانات مُعادية تحتوي على <span class="story-hi">25 قطاعاً محصّناً</span>، استخراج الملفات المشفرة، وتحييد التهديد قبل الفجر.</p>
+          <p>لكن هذه المنشأة تتحدث <span class="story-hi">الإنجليزية فقط.</span> كل بوابة، كل نظام أمني، وكل رسالة مشفرة موثقة بالإنجليزية. ستتعلم <span class="story-hi">900 مفردة</span> من قائمة Oxford 3000 الأساسية وتتقن <span class="story-hi">25 قاعدة نحوية</span> من منهج CEFR A1 الرسمي خلال رحلتك.</p>
+          <p>تقدَّم عبر المحطات واحدة تلو الأخرى. في كل محطة: <span class="story-hi">تحليل بيانات ← مطابقة أمان ← حقن جملة ← فك تشفير.</span> لا مسار للرجوع. النجاح أو الاستسلام.</p>
+        </div>
+        <div class="divider"></div>
+        <div class="intro-actions">
+          <button class="btn btn-primary" id="start-btn">⚡ بدء الاختراق</button>
+          <button class="btn btn-gold" id="resume-btn-intro">🛰 متابعة التقدم</button>
+          <button class="btn btn-dark" id="reset-btn">⟲ إعادة الضبط</button>
+        </div>
+      </div>
+      <div class="intro-side">
+        <div class="stats-card panel panel-gold-glow">
+          <div class="stats-card-title">◈ OPERATIVE STATS</div>
+          <div class="stat-item"><div class="stat-row"><span>نقاط الخبرة</span><span class="stat-row-val purple" id="stat-xp">190 XP</span></div><div class="bar"><div class="bar-fill purple" id="bar-xp" style="width: 3.8%;"></div></div></div>
+          <div class="stat-item"><div class="stat-row"><span>مفردات مؤمَّنة</span><span class="stat-row-val gold" id="stat-vocab">4 / 900</span></div><div class="bar"><div class="bar-fill gold" id="bar-vocab" style="width: 0.444444%;"></div></div></div>
+          <div class="stat-item" style="margin-bottom:0"><div class="stat-row"><span>قواعد مخترقة</span><span class="stat-row-val cyan" id="stat-grammar">3 / 25</span></div><div class="bar"><div class="bar-fill cyan" id="bar-grammar" style="width: 12%;"></div></div></div>
+        </div>
+        <div class="missions-card panel">
+          <div class="stats-card-title">◈ MISSION MANIFEST — 25 SECTORS</div>
+          <div class="mission-list" id="intro-mission-list"><div class="mission-item unlocked">
+      <div class="mi-left"><span>SEC-01</span> - الشارع السيبراني الخلفي</div>
+      <div class="mi-status">⚡ متاح</div>
+    </div><div class="mission-item locked">
+      <div class="mi-left"><span>SEC-02</span> - محطة القطار التحت أرضية</div>
+      <div class="mi-status">✖ مقفل</div>
+    </div><div class="mission-item locked">
+      <div class="mi-left"><span>SEC-03</span> - مقهى النيون المشرق</div>
+      <div class="mi-status">✖ مقفل</div>
+    </div><div class="mission-item locked">
+      <div class="mi-left"><span>SEC-04</span> - الحديقة العامة المركزية</div>
+      <div class="mi-status">✖ مقفل</div>
+    </div><div class="mission-item locked">
+      <div class="mi-left"><span>SEC-05</span> - مخزن اللوحات الضوئية</div>
+      <div class="mi-status">✖ مقفل</div>
+    </div><div class="mission-item locked">
+      <div class="mi-left"><span>SEC-06</span> - صالة الخوادم الباردة</div>
+      <div class="mi-status">✖ مقفل</div>
+    </div><div class="mission-item locked">
+      <div class="mi-left"><span>SEC-07</span> - ممر الصيانة المركزي</div>
+      <div class="mi-status">✖ مقفل</div>
+    </div><div class="mission-item locked">
+      <div class="mi-left"><span>SEC-08</span> - مكتب المراقبة البصرية</div>
+      <div class="mi-status">✖ مقفل</div>
+    </div><div class="mission-item locked">
+      <div class="mi-left"><span>SEC-09</span> - مستودع الشحن الذكي</div>
+      <div class="mi-status">✖ مقفل</div>
+    </div><div class="mission-item locked">
+      <div class="mi-left"><span>SEC-10</span> - ممر توزيع الطاقة المركزي</div>
+      <div class="mi-status">✖ مقفل</div>
+    </div><div class="mission-item locked">
+      <div class="mi-left"><span>SEC-11</span> - مختبر التطوير الجيني</div>
+      <div class="mi-status">✖ مقفل</div>
+    </div><div class="mission-item locked">
+      <div class="mi-left"><span>SEC-12</span> - قبو الخزائن المغناطيسية</div>
+      <div class="mi-status">✖ مقفل</div>
+    </div><div class="mission-item locked">
+      <div class="mi-left"><span>SEC-13</span> - برج الاتصالات اللاسلكية</div>
+      <div class="mi-status">✖ مقفل</div>
+    </div><div class="mission-item locked">
+      <div class="mi-left"><span>SEC-14</span> - مركز القيادة الميداني</div>
+      <div class="mi-status">✖ مقفل</div>
+    </div><div class="mission-item locked">
+      <div class="mi-left"><span>SEC-15</span> - ممر الأنابيب الفولاذية</div>
+      <div class="mi-status">✖ مقفل</div>
+    </div><div class="mission-item locked">
+      <div class="mi-left"><span>SEC-16</span> - مكتب الهندسة السيبرانية</div>
+      <div class="mi-status">✖ مقفل</div>
+    </div><div class="mission-item locked">
+      <div class="mi-left"><span>SEC-17</span> - صالة الأرشفة والتخزين</div>
+      <div class="mi-status">✖ مقفل</div>
+    </div><div class="mission-item locked">
+      <div class="mi-left"><span>SEC-18</span> - بوابة المعايرة الضوئية</div>
+      <div class="mi-status">✖ مقفل</div>
+    </div><div class="mission-item locked">
+      <div class="mi-left"><span>SEC-19</span> - غرفة المولدات المغناطيسية</div>
+      <div class="mi-status">✖ مقفل</div>
+    </div><div class="mission-item locked">
+      <div class="mi-left"><span>SEC-20</span> - ممر الليزر المتقاطع</div>
+      <div class="mi-status">✖ مقفل</div>
+    </div><div class="mission-item locked">
+      <div class="mi-left"><span>SEC-21</span> - مكتب الإدارة العليا</div>
+      <div class="mi-status">✖ مقفل</div>
+    </div><div class="mission-item locked">
+      <div class="mi-left"><span>SEC-22</span> - قبو الخوادم الاحتياطية</div>
+      <div class="mi-status">✖ مقفل</div>
+    </div><div class="mission-item locked">
+      <div class="mi-left"><span>SEC-23</span> - مستودع الأسلحة الرقمية</div>
+      <div class="mi-status">✖ مقفل</div>
+    </div><div class="mission-item locked">
+      <div class="mi-left"><span>SEC-24</span> - ممر الطوارئ والهروب الرديف</div>
+      <div class="mi-status">✖ مقفل</div>
+    </div><div class="mission-item locked">
+      <div class="mi-left"><span>SEC-25</span> - النواة المركزية والمخترق الرئيسي</div>
+      <div class="mi-status">✖ مقفل</div>
+    </div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="map-view" class="view active">
+    <div class="map-layout">
+      <div class="map-main panel panel-glow">
+        <div class="map-header">
+          <div class="sec-label">FACILITY NETWORK // SECTOR SELECTION</div>
+          <h2 class="sec-title">خريطة توزيع المحطات — 25 قطاع</h2>
+          <p class="sec-sub">اختر محطة متاحة لبدء التسلل. المحطات مقفلة تسلسلياً.</p>
+        </div>
+        <div class="stations-grid" id="stations-grid"><div class="station-node completed">
+      <div class="node-icon">🌆</div>
+      <div class="node-code">SEC-01</div>
+      <div class="node-name">الشارع السيبراني الخلفي</div>
+    </div><div class="station-node unlocked active">
+      <div class="node-icon">🚇</div>
+      <div class="node-code">SEC-02</div>
+      <div class="node-name">محطة القطار التحت أرضية</div>
+    </div><div class="station-node locked">
+      <div class="node-icon">☕</div>
+      <div class="node-code">SEC-03</div>
+      <div class="node-name">مقهى النيون المشرق</div>
+    </div><div class="station-node locked">
+      <div class="node-icon">🌳</div>
+      <div class="node-code">SEC-04</div>
+      <div class="node-name">الحديقة العامة المركزية</div>
+    </div><div class="station-node locked">
+      <div class="node-icon">💡</div>
+      <div class="node-code">SEC-05</div>
+      <div class="node-name">مخزن اللوحات الضوئية</div>
+    </div><div class="station-node locked">
+      <div class="node-icon">❄️</div>
+      <div class="node-code">SEC-06</div>
+      <div class="node-name">صالة الخوادم الباردة</div>
+    </div><div class="station-node locked">
+      <div class="node-icon">🛠️</div>
+      <div class="node-code">SEC-07</div>
+      <div class="node-name">ممر الصيانة المركزي</div>
+    </div><div class="station-node locked">
+      <div class="node-icon">📺</div>
+      <div class="node-code">SEC-08</div>
+      <div class="node-name">مكتب المراقبة البصرية</div>
+    </div><div class="station-node locked">
+      <div class="node-icon">📦</div>
+      <div class="node-code">SEC-09</div>
+      <div class="node-name">مستودع الشحن الذكي</div>
+    </div><div class="station-node locked">
+      <div class="node-icon">⚡</div>
+      <div class="node-code">SEC-10</div>
+      <div class="node-name">ممر توزيع الطاقة المركزي</div>
+    </div><div class="station-node locked">
+      <div class="node-icon">🧪</div>
+      <div class="node-code">SEC-11</div>
+      <div class="node-name">مختبر التطوير الجيني</div>
+    </div><div class="station-node locked">
+      <div class="node-icon">🔓</div>
+      <div class="node-code">SEC-12</div>
+      <div class="node-name">قبو الخزائن المغناطيسية</div>
+    </div><div class="station-node locked">
+      <div class="node-icon">📡</div>
+      <div class="node-code">SEC-13</div>
+      <div class="node-name">برج الاتصالات اللاسلكية</div>
+    </div><div class="station-node locked">
+      <div class="node-icon">🏢</div>
+      <div class="node-code">SEC-14</div>
+      <div class="node-name">مركز القيادة الميداني</div>
+    </div><div class="station-node locked">
+      <div class="node-icon">🛢️</div>
+      <div class="node-code">SEC-15</div>
+      <div class="node-name">ممر الأنابيب الفولاذية</div>
+    </div><div class="station-node locked">
+      <div class="node-icon">📐</div>
+      <div class="node-code">SEC-16</div>
+      <div class="node-name">مكتب الهندسة السيبرانية</div>
+    </div><div class="station-node locked">
+      <div class="node-icon">🗄️</div>
+      <div class="node-code">SEC-17</div>
+      <div class="node-name">صالة الأرشفة والتخزين</div>
+    </div><div class="station-node locked">
+      <div class="node-icon">🖲️</div>
+      <div class="node-code">SEC-18</div>
+      <div class="node-name">بوابة المعايرة الضوئية</div>
+    </div><div class="station-node locked">
+      <div class="node-icon">🧲</div>
+      <div class="node-code">SEC-19</div>
+      <div class="node-name">غرفة المولدات المغناطيسية</div>
+    </div><div class="station-node locked">
+      <div class="node-icon">🚨</div>
+      <div class="node-code">SEC-20</div>
+      <div class="node-name">ممر الليزر المتقاطع</div>
+    </div><div class="station-node locked">
+      <div class="node-icon">👔</div>
+      <div class="node-code">SEC-21</div>
+      <div class="node-name">مكتب الإدارة العليا</div>
+    </div><div class="station-node locked">
+      <div class="node-icon">💾</div>
+      <div class="node-code">SEC-22</div>
+      <div class="node-name">قبو الخوادم الاحتياطية</div>
+    </div><div class="station-node locked">
+      <div class="node-icon">🛡️</div>
+      <div class="node-code">SEC-23</div>
+      <div class="node-name">مستودع الأسلحة الرقمية</div>
+    </div><div class="station-node locked">
+      <div class="node-icon">🏃</div>
+      <div class="node-code">SEC-24</div>
+      <div class="node-name">ممر الطوارئ والهروب الرديف</div>
+    </div><div class="station-node locked">
+      <div class="node-icon">👑</div>
+      <div class="node-code">SEC-25</div>
+      <div class="node-name">النواة المركزية والمخترق الرئيسي</div>
+    </div></div>
+        <div class="map-actions">
+          <button class="btn btn-dark" id="map-back-btn">⬅ المقدمة</button>
+          <button class="btn btn-primary" id="map-start-btn">⚡ بدء اختراق المحطة</button>
+        </div>
+      </div>
+      <div class="map-detail panel">
+        <div id="map-detail-empty" class="detail-empty hidden"><div class="detail-empty-icon">🛰</div><p>حدد محطة من الخريطة<br>لعرض تفاصيل المهمة</p></div>
+        <div id="map-detail-content" class="">
+          <div class="map-detail-title" id="md-title">SEC-02 // محطة القطار التحت أرضية</div>
+          <div class="map-detail-theme" id="md-theme">Grammar: Present Simple (Positive)</div>
+          <div class="map-detail-body" id="md-body">نفق قطارات الأنفاق المهجور المؤدي إلى خوادم المنشأة. الأبواب الإلكترونية تعمل بجدولة زمنية منتظمة وحركة مستمرة.</div>
+          <div class="map-detail-vocab"><div class="mdv-title">◈ VOCABULARY TARGET (36 كلمة)</div><div class="vocab-chips" id="md-vocab"><span class="vocab-chip">train (قطار)</span><span class="vocab-chip">station (محطة)</span><span class="vocab-chip">ticket (تذكرة)</span><span class="vocab-chip">underground (تحت الأرض)</span></div></div>
+          <div class="map-detail-phases"><div class="mdp-title">◈ MISSION PHASES</div><div class="phase-list">
+            <div class="phase-item"><div class="phase-item-dot"></div>تحليل البيانات — قراءة الحوار السينمائي</div>
+            <div class="phase-item"><div class="phase-item-dot"></div>مطابقة بوابة الأمان — ربط المفردات</div>
+            <div class="phase-item"><div class="phase-item-dot"></div>حقن الجملة — ترتيب الجملة الصحيحة</div>
+            <div class="phase-item"><div class="phase-item-dot"></div>فك التشفير — الاختبار الزمني</div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="scenario-view" class="view">
+    <div class="scenario-wrap">
+      <div class="scenario-main panel panel-glow">
+        <div class="scenario-badge" id="sc-badge">INFILTRATION TARGET // SEC-01</div>
+        <div class="scenario-title-en" id="sc-title-en">الشارع السيبراني الخلفي</div>
+        <div class="scenario-title-ar" id="sc-title-ar">Grammar: Verb 'To Be' (Am/Is/Are)</div>
+        <div class="scenario-story" id="sc-story"><p>نقطة التسلل الأولى عبر أزقة الشوارع الخلفية المليئة بلوحات النيون. النظام الأمني هنا يعتمد على بروتوكولات التعريف الأساسية والهويات الافتراضية.</p><p class="grammar-box">💡 <b>بروتوكول القواعد للمحطة:</b><br>استخدام الفعل 'To Be': نستخدم (Am) مع الضمير I، و (Is) مع المفرد (He, She, It)، و (Are) مع الجمع (We, You, They).</p></div>
+        <div class="scenario-actions">
+          <button class="btn btn-dark" id="sc-back-btn">⬅ خريطة المحطات</button>
+          <button class="btn btn-primary" id="sc-begin-btn">◈ بدء تنفيذ المهمة</button>
+        </div>
+      </div>
+      <div class="scenario-side">
+        <div class="intel-card panel"><div class="intel-title">◈ INTEL BRIEF</div><div class="intel-list" id="sc-intel"><li>كاميرات المراقبة مبرمجة للتعرف على صيغ كينونة الأهداف.</li><li>العميل هيلوكس متواجد ميدانياً للتحقق من الاتصال.</li></div></div>
+        <div class="obj-card panel"><div class="obj-title">◈ MISSION OBJECTIVES</div><div class="obj-list" id="sc-objectives"><li>مزامنة بروتوكول الهوية الافتراضية بنجاح.</li><li>تأكيد الوجود السيبراني للعميل المستهدف في الغرفة المتنقلة.</li></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="game-view" class="view">
+    <div class="mission-header panel">
+      <div class="mh-left"><div><div class="mh-code" id="g-code">SEC-01</div><div class="mh-name" id="g-name">الشارع السيبراني الخلفي</div></div></div>
+      <div class="mh-theme" id="g-theme">Grammar: Verb 'To Be' (Am/Is/Are)</div>
+    </div>
+    <div class="phase-stepper">
+      <div class="ps-step done" id="ps-1">01 / تحليل البيانات</div>
+      <div class="ps-step done" id="ps-2">02 / مطابقة الأمان</div>
+      <div class="ps-step done" id="ps-3">03 / حقن الجملة</div>
+      <div class="ps-step active" id="ps-4">04 / فك التشفير</div>
+    </div>
+    <div class="gameplay-layout">
+      <div class="game-terminal panel panel-glow">
+        <div class="gt-header">
+          <div><div class="gt-phase-label" id="g-phase-label">PHASE 04 // FINAL CRUNCH</div><div class="gt-title" id="g-phase-title">فك التشفير النهائي والاختبار المنهجي</div><div class="gt-sub" id="g-phase-sub">أجب عن الـ 3 أسئلة التأكيدية لاختراق السيكتور بالكامل وحصد نقاط القواعد الرسمية.</div></div>
+          <button class="btn btn-dark" id="hint-btn">💡 تلميح</button>
+        </div>
+        <div class="game-content" id="game-content">
+      <div class="success-panel panel-glow" style="text-align:center; padding: 2rem;">
+        <div style="font-size: 3rem; margin-bottom: 1rem;">🏆</div>
+        <h3>تم فك تشفير القطاع SEC-01 بنجاح!</h3>
+        <p style="color:var(--text-dim); margin-top:0.5rem;">لقد اجتزت الاختبار الشامل للمحطة وتغلبت على جدار الحماية بنجاح.</p>
+      </div>
+    </div>
+        <div class="action-bar">
+          <button class="btn btn-dark" id="abort-btn">✕ إلغاء المهمة</button>
+          <div class="action-bar-right">
+            <button class="btn btn-gold hidden" id="extra-btn">⟲ تفريغ اللوحة</button>
+            <button class="btn btn-primary" id="next-btn">التالي ◈</button>
+          </div>
+        </div>
+      </div>
+      <div class="ai-panel panel">
+        <div class="ap-header">
+          <div class="ap-dot"></div>
+          <div class="ap-title">HYLIOX_TACTICAL_AI // المساعد الرقمي</div>
+        </div>
+        <div class="ap-msg" id="ai-msg">اكتمل الاختراق بنجاح! تم تحييد القطاع، واستخراج الملفات السرية بالكامل وحفظها بالشبكة الذكية.</div>
+      </div>
+    </div>
+  </section>
+
+</div> <script>// 1. SOUND SYNTHESIZER (Web Audio API)
+const AudioEngine = {
+  ctx: null,
+  init() {
+    if (!this.ctx) {
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+  },
+  play(type) {
+    this.init();
+    if (!this.ctx) return;
+    const ctx = this.ctx;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    const now = ctx.currentTime;
+    if (type === 'boot') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(120, now);
+      osc.frequency.exponentialRampToValueAtTime(440, now + 0.4);
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.linearRampToValueAtTime(0, now + 0.4);
+      osc.start(now); osc.stop(now + 0.4);
+    } else if (type === 'blip') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(600, now);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.linearRampToValueAtTime(0, now + 0.08);
+      osc.start(now); osc.stop(now + 0.08);
+    } else if (type === 'success') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(440, now);
+      osc.frequency.setValueAtTime(880, now + 0.1);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.linearRampToValueAtTime(0, now + 0.25);
+      osc.start(now); osc.stop(now + 0.25);
+    } else if (type === 'error') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(150, now);
+      osc.frequency.linearRampToValueAtTime(80, now + 0.2);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.linearRampToValueAtTime(0, now + 0.2);
+      osc.start(now); osc.stop(now + 0.2);
+    }
+  }
+};
+
+// 2. CORE GAME STATE MANAGEMENT
+const GameState = {
+  xp: 0,
+  vocabCount: 0,
+  grammarCount: 0,
+  currentStationId: 1,
+  unlockedStationId: 1,
+  completedStations: [],
+  selectedStationIdInMap: null,
+  
+  // Scoring rules (Strict 1 point rule per new achievement)
+  addVocabPoint() {
+    if (this.vocabCount < 900) {
+      this.vocabCount++;
+      this.xp += 10;
+      this.save();
+      this.updateUI();
+    }
+  },
+  addGrammarPoint() {
+    if (this.grammarCount < 25) {
+      this.grammarCount++;
+      this.xp += 50;
+      this.save();
+      this.updateUI();
+    }
+  },
+  unlockNextStation() {
+    if (this.currentStationId === this.unlockedStationId && this.unlockedStationId < 25) {
+      this.unlockedStationId++;
+    }
+    if (!this.completedStations.includes(this.currentStationId)) {
+      this.completedStations.push(this.currentStationId);
+    }
+    this.save();
+    this.updateUI();
+  },
+  save() {
+    const data = {
+      xp: this.xp,
+      vocabCount: this.vocabCount,
+      grammarCount: this.grammarCount,
+      unlockedStationId: this.unlockedStationId,
+      completedStations: this.completedStations
+    };
+    localStorage.setItem('neocode_hyliox_save', JSON.stringify(data));
+  },
+  load() {
+    const local = localStorage.getItem('neocode_hyliox_save');
+    if (local) {
+      try {
+        const data = JSON.parse(local);
+        this.xp = data.xp || 0;
+        this.vocabCount = data.vocabCount || 0;
+        this.grammarCount = data.grammarCount || 0;
+        this.unlockedStationId = data.unlockedStationId || 1;
+        this.completedStations = data.completedStations || [];
+      } catch(e) { console.error("Error loading save state", e); }
+    }
+    this.updateUI();
+  },
+  reset() {
+    localStorage.removeItem('neocode_hyliox_save');
+    this.xp = 0;
+    this.vocabCount = 0;
+    this.grammarCount = 0;
+    this.currentStationId = 1;
+    this.unlockedStationId = 1;
+    this.completedStations = [];
+    this.selectedStationIdInMap = null;
+    this.save();
+    this.updateUI();
+  },
+  updateUI() {
+    document.getElementById('tb-xp').textContent = this.xp;
+    document.getElementById('stat-xp').textContent = this.xp + " XP";
+    document.getElementById('bar-xp').style.width = Math.min(100, (this.xp / 5000) * 100) + "%";
+
+    document.getElementById('tb-vocab').textContent = this.vocabCount;
+    document.getElementById('stat-vocab').textContent = this.vocabCount + " / 900";
+    document.getElementById('bar-vocab').style.width = (this.vocabCount / 900 * 100) + "%";
+
+    document.getElementById('tb-grammar').textContent = this.grammarCount;
+    document.getElementById('stat-grammar').textContent = this.grammarCount + " / 25";
+    document.getElementById('bar-grammar').style.width = (this.grammarCount / 25 * 100) + "%";
+  }
+};
+
+// 3. DICTIONARY DATA FOR OVERLAYS (TOOLTIPS)
+const FullDictionary = {
+  "hacker": { pron: "/ˈhækə(r)/", ar: "مخترق سيبراني", def: "A person who uses computers to gain unauthorized access to data." },
+  "security": { pron: "/sɪˈkjʊərəti/", ar: "الأمن / الحماية", def: "The state of being free from danger or threat." },
+  "street": { pron: "/striːt/", ar: "شارع", def: "A public road in a city or town, typically with buildings." },
+  "neon": { pron: "/ˈniːɒn/", ar: "نيون", def: "Fluorescent lighting or bright glowing colors used in signs." },
+  "agent": { pron: "/ˈeɪdʒənt/", ar: "عميل سري", def: "A person who acts on behalf of a government agency." },
+  "target": { pron: "/ˈtɑːɡɪt/", ar: "الهدف", def: "An objective or result towards which efforts are directed." },
+  "coffee": { pron: "/ˈkɒfi/", ar: "قهوة", def: "A hot drink made from the roasted seeds of coffee plants." },
+  "cafe": { pron: "/ˈkæfeɪ/", ar: "مقهى", def: "A small restaurant selling coffee and light meals." },
+  "garden": { pron: "/ˈɡɑːdn/", ar: "حديقة", def: "A piece of ground used for growing flowers or plants." },
+  "public": { pron: "/ˈpʌblɪk/", ar: "عام / للعامة", def: "Of or concerning the people as a whole." },
+  "train": { pron: "/treɪn/", ar: "قطار", def: "A series of connected railway carriages or wagons moved by an engine." },
+  "station": { pron: "/ˈsteɪʃn/", ar: "محطة", def: "A stopping place on a railway line where passengers get on and off." },
+  "ticket": { pron: "/ˈtɪkɪt/", ar: "تذكرة", def: "A piece of paper showing that you have paid for a journey or admission." },
+  "clock": { pron: "/klɒk/", ar: "ساعة حائط", def: "An instrument for measuring and showing time." },
+  "underground": { pron: "/ˌʌndəˈɡraʊnd/", ar: "تحت الأرض", def: "Beneath the surface of the ground." },
+  "bag": { pron: "/bæɡ/", ar: "حقيبة", def: "A flexible container with an opening at the top, used for carrying things." },
+  "menu": { pron: "/ˈmenjuː/", ar: "قائمة الطعام", def: "A list of dishes available in a restaurant or café." },
+  "tea": { pron: "/tiː/", ar: "شاي", def: "A hot drink made by infusing dried crushed leaves in boiling water." },
+  "sugar": { pron: "/ˈʃʊɡə(r)/", ar: "سكر", def: "A sweet crystalline substance obtained from various plants." },
+  "cup": { pron: "/kʌp/", ar: "كوب", def: "A small bowl-shaped container for drinking from, typically with a handle." },
+  "price": { pron: "/praɪs/", ar: "السعر", def: "The amount of money expected, required, or given in payment for something." },
+  "water": { pron: "/ˈwɔːtə(r)/", ar: "ماء", def: "A colorless, transparent, odorless liquid that forms the seas, lakes, and rain." },
+  "park": { pron: "/pɑːk/", ar: "منتزه / حديقة عامة", def: "A large public green area in a town, used for recreation." },
+  "tree": { pron: "/triː/", ar: "شجرة", def: "A wooden perennial plant, typically having a single stem or trunk." },
+  "bench": { pron: "/bentʃ/", ar: "مقعد خشبي", def: "A long seat for several people, typically made of wood or stone." },
+  "bird": { pron: "/bɜːd/", ar: "طائر", def: "A feathered creature with a beak and wings, able to fly." },
+  "flower": { pron: "/ˈflaʊə(r)/", ar: "زهرة", def: "The seed-bearing part of a plant, consisting of colorful petals." },
+  "air": { pron: "/eə(r)/", ar: "هواء / جو", def: "The invisible gaseous substance surrounding the earth." },
+  "sun": { pron: "/sʌn/", ar: "الشمس", def: "The star around which the earth orbits and provides light and heat." },
+  "grass": { pron: "/ɡrɑːs/", ar: "عشب", def: "Vegetation consisting of typically short plants with long, narrow leaves." }
+};
+
+// 4. MAPS DATABASE (STATIONS 1 TO 4)
+const maps = [
+  {
+    id: 1,
+    code: "SEC-01",
+    name: "الشارع السيبراني الخلفي",
+    icon: "🌆",
+    theme: "Grammar: Verb 'To Be' (Am/Is/Are)",
+    desc: "نقطة التسلل الأولى عبر أزقة الشوارع الخلفية المليئة بلوحات النيون. النظام الأمني هنا يعتمد على بروتوكولات التعريف الأساسية والهويات الافتراضية.",
+    intel: [
+      "كاميرات المراقبة مبرمجة للتعرف على صيغ كينونة الأهداف.",
+      "العميل هيلوكس متواجد ميدانياً للتحقق من الاتصال."
+    ],
+    objectives: [
+      "مزامنة بروتوكول الهوية الافتراضية بنجاح.",
+      "تأكيد الوجود السيبراني للعميل المستهدف في الغرفة المتنقلة."
+    ],
+    vocab: [
+      { en: "street", ar: "شارع" }, { en: "neon", ar: "نيون" },
+      { en: "agent", ar: "عميل سري" }, { en: "target", ar: "الهدف" }
+    ],
+    dialogue: [
+      { speaker: "Handler", en: "I am at the main terminal. Who is with you?", ar: "أنا عند المحطة الرئيسية. من معك؟" },
+      { speaker: "Agent Hyliox", "en": "The hacker is here. We are ready.", "ar": "المخترق هنا. نحن جاهزون." },
+      { speaker: "Handler", "en": "Excellent. It is a dangerous mission. Be careful.", "ar": "ممتاز. إنها مهمة خطيرة. كن حذراً." }
+    ],
+    scramblePrompt: "رتب الجملة لإرسال إشارة تعريف العميل للمخدم:",
+    scrambleCorrect: "I am an agent",
+    scrambleWords: ["agent", "I", "an", "am"],
+    quiz: [
+      { q: "Choose the correct bypass token: 'The targets _____ inside the sector.'", a: ["am", "is", "are", "be"], c: 2 },
+      { q: "Complete the trace route: 'It _____ a secure network.'", a: ["are", "am", "is", "not"], c: 2 },
+      { q: "Identify the false signal: 'We _____ safe here.'", a: ["is", "are", "am", "be"], c: 1 }
+    ],
+    grammarRule: "استخدام الفعل 'To Be': نستخدم (Am) مع الضمير I، و (Is) مع المفرد (He, She, It)، و (Are) مع الجمع (We, You, They)."
+  },
+  {
+    id: 2,
+    code: "SEC-02",
+    name: "محطة القطار التحت أرضية",
+    icon: "🚇",
+    theme: "Grammar: Present Simple (Positive)",
+    desc: "نفق قطارات الأنفاق المهجور المؤدي إلى خوادم المنشأة. الأبواب الإلكترونية تعمل بجدولة زمنية منتظمة وحركة مستمرة.",
+    intel: [
+      "القطارات التلقائية تحمل حزم البيانات المشفرة بانتظام.",
+      "بوابة العبور تفتح فقط عندما تتطابق صيغة الفعل الجاري."
+    ],
+    objectives: [
+      "تتبع الجداول الزمنية لحركة البيانات عبر الأنفاق.",
+      "تجاوز مستشعر البوابة الذي يرصد العادات اليومية للموظفين."
+    ],
+    vocab: [
+      { en: "train", ar: "قطار" }, { en: "station", ar: "محطة" },
+      { en: "ticket", ar: "تذكرة" }, { en: "underground", ar: "تحت الأرض" }
+    ],
+    dialogue: [
+      { speaker: "Agent Hyliox", en: "The train arrives every ten minutes.", ar: "القطار يصل كل عشر دقائق." },
+      { speaker: "Handler", en: "I know. The guards walk past your zone frequently.", ar: "أعلم ذلك. الحراس يسيرون بجانب منطقتك بشكل متكرر." },
+      { speaker: "Agent Hyliox", en: "Understood. I hold the security key now.", ar: "مفهوم. أنا أحمل مفتاح الأمان الآن." }
+    ],
+    scramblePrompt: "رتب الشيفرة لتحديد جدول النظام التلقائي:",
+    scrambleCorrect: "The train goes fast",
+    scrambleWords: ["fast", "goes", "train", "The"],
+    quiz: [
+      { q: "Fill the blank: 'He _____ the security gate every night.'", a: ["lock", "locks", "locking", "locked"], c: 1 },
+      { q: "Complete: 'They _____ underground maps to escape.'", a: ["use", "uses", "using", "used"], c: 0 },
+      { q: "Bypass code: 'The digital clock _____ the exact system time.'", a: ["show", "shows", "showing", "showed"], c: 1 }
+    ],
+    grammarRule: "المضارع البسيط (الإيجاب): يعبر عن الحقائق والمواعيد الثابتة. نضيف s أو es للفعل مع المفرد (He, She, It) ويبقى مجرداً مع (I, We, You, They)."
+  },
+  {
+    id: 3,
+    code: "SEC-03",
+    name: "مقهى النيون المشرق",
+    icon: "☕",
+    theme: "Grammar: Present Simple (Negative)",
+    desc: "واجهة اجتماعية تُستخدم كغطاء لتبادل الرقاقات المغناطيسية. الحركة هنا كثيفة، ويجب تصفية البيانات ونفي الشكوك الأمنية لضمان التسلل الهادئ.",
+    intel: [
+      "العملاء الأعداء يراقبون من الطاولات الخلفية للمقهى.",
+      "منظومة الاتصال تتطلب حقن النفي لتعطيل أجهزة التنصت."
+    ],
+    objectives: [
+      "تبادل رقاقة البيانات دون إثارة الإنذار البصري.",
+      "تعطيل الرادار البصري عبر نفي حزم المعلومات الخاطئة."
+    ],
+    vocab: [
+      { en: "coffee", ar: "قهوة" }, { en: "cafe", ar: "مقهى" },
+      { en: "menu", ar: "قائمة الطعام" }, { en: "price", ar: "السعر" }
+    ],
+    dialogue: [
+      { speaker: "Agent Hyliox", en: "The suspect does not drink coffee here.", ar: "المشتبه به لا يشرب القهوة هنا." },
+      { speaker: "Handler", en: "We do not have much time. Find the menu tracker.", ar: "ليس لدينا الكثير من الوقت. اعثر على متتبع قائمة الطعام." },
+      { speaker: "Agent Hyliox", en: "The price does not matter. I have the drive.", ar: "السعر لا يهم. لدي وحدة التخزين." }
+    ],
+    scramblePrompt: "رتب الجملة لنفي الاتصال غير المصرح به:",
+    scrambleCorrect: "I do not know him",
+    scrambleWords: ["know", "not", "I", "him", "do"],
+    quiz: [
+      { q: "Select the correct negation: 'The security system _____ update automatically.'", a: ["do not", "does not", "is not", "not"], c: 1 },
+      { q: "Complete the protocol: 'We _____ need a physical key.'", a: ["doesn't", "don't", "not", "are not"], c: 1 },
+      { q: "Bypass token: 'She _____ trust the server connection.'", a: ["do not", "don't", "does not", "isn't"], c: 2 }
+    ],
+    grammarRule: "المضارع البسيط (النفي): نستخدم (does not / doesn't) مع المفرد، ونستخدم (do not / don't) مع الجمع و I. يتبعها دائماً الفعل في مصدره المجرد."
+  },
+  {
+    id: 4,
+    code: "SEC-04",
+    name: "الحديقة العامة المركزية",
+    icon: "🌳",
+    theme: "Grammar: Present Continuous",
+    desc: "المساحة المفتوحة الفاصلة بين المبنى الإداري وغرفة الخوادم الرئيسية. الطائرات المسيرة تمسح الساحة وتراقب التحركات الحية الجارية في هذه اللحظة.",
+    intel: [
+      "مستشعرات الحركة ترصد أي جسم يتحرك حالياً بين الأشجار.",
+      "القناة اللاسلكية للمساعد الذكي تحتاج مزامنة مستمرة مع الأحداث الحالية."
+    ],
+    objectives: [
+      "عبور الممر الخشبي أثناء انشغال الطائرات المسيرة بالمسح الميداني.",
+      "توثيق الأنشطة المباشرة الجارية لتمويه أنظمة المراقبة الستالايتية."
+    ],
+    vocab: [
+      { en: "garden", ar: "حديقة" }, { en: "park", ar: "منتزه" },
+      { en: "tree", ar: "شجرة" }, { en: "bench", ar: "مقعد خشبي" }
+    ],
+    dialogue: [
+      { speaker: "Handler", en: "Look closely. What is happening now?", ar: "انظر بتمعن. ماذا يحدث الآن؟" },
+      { speaker: "Agent Hyliox", en: "A drone is flying above the green bench.", ar: "طائرة مسيرة تحلق فوق المقعد الخشبي الأخضر." },
+      { speaker: "Handler", en: "The guards are sitting under the tree. Move now!", ar: "الحراس يجلسون تحت الشجرة. تحرك الآن!" }
+    ],
+    scramblePrompt: "رتب التقرير الحي لغرفة القيادة الآن:",
+    scrambleCorrect: "They are watching us",
+    scrambleWords: ["watching", "us", "are", "They"],
+    quiz: [
+      { q: "Fix the live stream track: 'The system administrator _____ changing the passwords right now.'", a: ["am", "is", "are", "be"], c: 1 },
+      { q: "Complete the security alert: 'Be quiet! The drones _____ scanning the grass.'", a: ["is", "are", "am", "was"], c: 1 },
+      { q: "Select the real-time activity: 'I _____ uploading the encryption virus at this moment.'", a: ["is", "am", "are", "be"], c: 1 }
+    ],
+    grammarRule: "المضارع المستمر: يعبر عن أحداث تقع الآن في لحظة الكلام. يتكون من Verb to be المناسب (am/is/are) متبوعاً بالفعل مضافاً إليه الإضافة الحركية (ing)."
+  }
+];// تمديد مصفوفة المحطات (من المحطة 5 إلى المحطة 9) لتلتصق بالمحطات السابقة
+maps.push(
+  {
+    id: 5,
+    code: "SEC-05",
+    name: "مخزن اللوحات الضوئية",
+    icon: "💡",
+    theme: "Grammar: Possessive Adjectives (My, Your, His, Her...)",
+    desc: "مستودع صيانة مصابيح النيون واللوحات الرقمية. الأنظمة المشفرة هنا تتطلب توثيق ملكية الأجهزة لتأكيد صلاحيات العبور للمشرفين والعملاء.",
+    intel: [
+      "الملفات مخزنة داخل وحدات تخزين شخصية تابعة للمهندسين الأعداء.",
+      "تتطلب الخوادم إثبات نسبية الأجهزة عبر صفات الملكية الدقيقة."
+    ],
+    objectives: [
+      "استخلاص رقاقة البيانات المشفرة التابعة لمدير القطاع.",
+      "تعديل صلاحيات النظام ليعترف بالهوية الرقمية لفريقنا كمالك شرعي."
+    ],
+    vocab: [
+      { en: "flower", ar: "زهرة" }, { en: "air", ar: "هواء / جو" },
+      { en: "sun", ar: "الشمس" }, { en: "grass", ar: "عشب" }
+    ],
+    dialogue: [
+      { speaker: "Agent Hyliox", en: "This is my custom scanning tool.", ar: "هذه هي أداة المسح الخاصة بي." },
+      { speaker: "Handler", en: "Is that her access card on the metal table?", ar: "هل هذه بطاقة العبور الخاصة بها على الطاولة المعدنية؟" },
+      { speaker: "Agent Hyliox", en: "Yes. Their security system has a major loophole.", ar: "نعم. نظامهم الأمني يحتوي على ثغرة هائلة." }
+    ],
+    scramblePrompt: "رتب الجملة لإثبات ملكية أداة فك التشفير اللاسلكية:",
+    scrambleCorrect: "This is my device",
+    scrambleWords: ["device", "is", "my", "This"],
+    quiz: [
+      { q: "Select the correct security token: 'The hacker dropped _____ decryptor on the floor.'", a: ["he", "his", "him", "himself"], c: 1 },
+      { q: "Complete the master key access: 'We must protect _____ mainframe from incoming cyber attacks.'", a: ["us", "our", "ours", "we"], c: 1 },
+      { q: "Bypass verification: 'The drone lost _____ navigation data during the jam.'", a: ["it", "its", "it's", "their"], c: 1 }
+    ],
+    grammarRule: "صفات الملكية (Possessive Adjectives): تذكر قبل الأسماء لتبين من يملك هذا الشيء. نستخدم (my) لي، (your) لك، (his) له، (her) لها، (its) لغير العاقل، (our) لنا، و (their) لهم."
+  },
+  {
+    id: 6,
+    code: "SEC-06",
+    name: "صالة الخوادم الباردة",
+    icon: "❄️",
+    theme: "Grammar: Past Simple (Regular Verbs)",
+    desc: "غرفة التبريد الفائق التي تحتوي على مصفوفات التخزين الرئيسية. ستحتاج لفحص السجلات التاريخية للنظام لمعرفة العمليات التي تمت في الماضي القريب.",
+    intel: [
+      "النظام يقوم بأرشفة العمليات المنتهية بصيغة الماضي النظامي.",
+      "الحراس قاموا بتغيير الترددات اللاسلكية قبل ساعة واحدة فقط."
+    ],
+    objectives: [
+      "قراءة سجل الأوامر البرمجية التي نُفذت بالأمس.",
+      "تأكيد الاختراق الرقمي الفائت الذي تم تشفيره تلقائياً."
+    ],
+    vocab: [
+      { en: "clock", ar: "ساعة حائط" }, { en: "bag", ar: "حقيبة" },
+      { en: "tea", ar: "شاي" }, { en: "sugar", ar: "سكر" }
+    ],
+    dialogue: [
+      { speaker: "Agent Hyliox", en: "I checked the backup clock yesterday.", ar: "لقد فحصت الساعة الاحتياطية بالأمس." },
+      { speaker: "Handler", en: "The terminal flashed a red light when you touched it.", ar: "المحطة أصدرت وميضاً ضوئياً أحمر عندما لمستها." },
+      { speaker: "Agent Hyliox", en: "Don't worry. I disconnected the main alarm line.", ar: "لا تقلق. لقد فصلت خط الإنذار الرئيسي." }
+    ],
+    scramblePrompt: "رتب السجل التاريخي لتأكيد عملية الاختراق الماضية:",
+    scrambleCorrect: "I locked the door",
+    scrambleWords: ["door", "locked", "I", "the"],
+    quiz: [
+      { q: "Identify the past regular injection: 'The technician _____ the terminal ten minutes ago.'", a: ["reboot", "reboots", "rebooted", "rebooting"], c: 2 },
+      { q: "Complete the server logs: 'They _____ the entire network yesterday.'", a: ["hack", "hacked", "hacks", "hacking"], c: 1 },
+      { q: "Bypass validation: 'The security agent _____ my location down to this sector.'", a: ["track", "tracks", "tracked", "tracking"], c: 2 }
+    ],
+    grammarRule: "الماضي البسيط للأفعال المنتظمة (Regular Verbs): يعبر عن حدث بدأ وانتهى في الماضي. يتم صياغته بإضافة (ed) أو (d) لنهاية الفعل، وغالباً ما تصاحبه كلمات تدل عليه مثل (yesterday, ago, past)."
+  },
+  {
+    id: 7,
+    code: "SEC-07",
+    name: "ممر الصيانة المركزي",
+    icon: "🛠️",
+    theme: "Grammar: Past Simple (Irregular Verbs)",
+    desc: "ممر ضيق تحت الأرض يربط بين وحدات التكييف والتهوية. الكود البرمجي للأبواب هنا يعتمد على الصيغ الشاذة وغير القياسية للأفعال الماضية.",
+    intel: [
+      "النظام الأمني تم بناؤه بلغة برمجية قديمة تعتمد الأفعال الشاذة كرموز تشفير.",
+      "المسؤول عن النظام ترك المفتاح السري بعد مغادرته في النوبة الليلية."
+    ],
+    objectives: [
+      "فك تشفير مفتاح العبور الشاذ لفتح بوابة الضغط الهوائي.",
+      "استعادة البيانات التي كُتبت يدوياً قبل إتلاف المحرك المغناطيسي."
+    ],
+    vocab: [
+      { en: "cup", ar: "كوب" }, { en: "water", ar: "ماء" },
+      { en: "public", ar: "عام / للعامة" }, { en: "target", ar: "الهدف" }
+    ],
+    dialogue: [
+      { speaker: "Handler", en: "Did you find the bypass disk in the room?", ar: "هل وجدت قرص التجاوز في الغرفة؟" },
+      { speaker: "Agent Hyliox", en: "Yes, I saw it under a glass cup.", ar: "نعم، رأيته تحت كوب زجاجي." },
+      { speaker: "Handler", en: "Perfect! You broke the encryption grid very fast.", ar: "ممتاز! لقد كسرت شبكة التشفير بسرعة فائقة." }
+    ],
+    scramblePrompt: "رتب البيانات المسترجعة لتأكيد إرسال الكود:",
+    scrambleCorrect: "I wrote the code",
+    scrambleWords: ["code", "I", "wrote", "the"],
+    quiz: [
+      { q: "Select the correct irregular past form: 'The spy _____ to the central computer room last night.'", a: ["go", "goes", "went", "gone"], c: 2 },
+      { q: "Complete the database status: 'We _____ the system password from the ledger.'", a: ["take", "took", "taken", "takes"], c: 1 },
+      { q: "Bypass verification: 'The administrator _____ a top-secret message to the director.'", a: ["send", "sends", "sent", "sending"], c: 2 }
+    ],
+    grammarRule: "الماضي البسيط للأفعال الشاذة (Irregular Verbs): أفعال تتغير بنيتها تماماً في الماضي ولا تقبل إضافة (ed). مثل (go -> went), (write -> wrote), (see -> saw), (take -> took). يجب حفظها بدقة لفك الشيفرات."
+  },
+  {
+    id: 8,
+    code: "SEC-08",
+    name: "مكتب المراقبة البصرية",
+    icon: "📺",
+    theme: "Grammar: Modals of Ability (Can / Cannot)",
+    desc: "غرفة مليئة بالشاشات التلفزيونية والأنظمة الستالايتية. هنا يتم اختبار قدرات الأنظمة والأجهزة على الاختراق الفوري أو جدران الحماية التي لا يمكن تجاوزها.",
+    intel: [
+      "النظام يحدد الصلاحيات بناءً على معادلات الكفاءة والقدرة التشغيلية.",
+      "جدار الحماية الحديث لا يمكن تعطيله بالأساليب البرمجية التقليدية."
+    ],
+    objectives: [
+      "تحديد الكاميرات التي يمكن للعميل اختراقها والتحكم بها عن بُعد.",
+      "إيقاف أنظمة الدفاع الحراري التي لا تستطيع الصمود أمام الفيروسات الجينية."
+    ],
+    vocab: [
+      { en: "agent", ar: "عميل سري" }, { en: "security", ar: "الأمن / الحماية" },
+      { en: "hacker", ar: "مخترق سيبراني" }, { en: "street", ar: "شارع" }
+    ],
+    dialogue: [
+      { speaker: "Agent Hyliox", en: "I can see the security guards on screen 4.", ar: "أستطيع رؤية حراس الأمن على الشاشة رقم 4." },
+      { speaker: "Handler", en: "Excellent. Can you disable their communication grid?", ar: "ممتاز. هل يمكنك تعطيل شبكة اتصالاتهم؟" },
+      { speaker: "Agent Hyliox", en: "No, I cannot breach that system without more power.", ar: "لا، لا أستطيع اختراق ذلك النظام دون طاقة إضافية." }
+    ],
+    scramblePrompt: "رتب الكود البرمجي لتمكين قدرة سحب ملفات الكاميرا:",
+    scrambleCorrect: "You can download data",
+    scrambleWords: ["data", "can", "You", "download"],
+    quiz: [
+      { q: "Fill the operational blank: 'The new military malware _____ destroy any standard digital lock.'", a: ["can", "is", "are", "do"], c: 0 },
+      { q: "Complete the security constraint: 'Ordinary users _____ access the primary mainframe root.'", a: ["cannot", "not", "does not", "are not"], c: 0 },
+      { q: "Bypass query: '_____ you extract the encrypted audio file now?'", a: ["Are", "Do", "Can", "Is"], c: 2 }
+    ],
+    grammarRule: "أفعال القدرة (Modals of Ability): نستخدم (Can) للتعبير عن القدرة على فعل شيء في الحاضر، ونستخدم (Cannot / Can't) للتعبير عن العجز. يليهما دائماً الفعل مجرداً في المصدر بدون أي إضافات."
+  },
+  {
+    id: 9,
+    code: "SEC-09",
+    name: "مستودع الشحن الذكي",
+    icon: "📦",
+    theme: "Grammar: Nouns Singular vs Plural (Regular/Irregular)",
+    desc: "منطقة فرز الطرود الآلية التي تُنقل عبر رافعات هيدروليكية. الشيفرات الأمنية هنا تعتمد على التمييز العددي الدقيق بين القطع الفردية والمجموعات الكبيرة.",
+    intel: [
+      "مستشعرات الوزن تفحص عدد الأجهزة وحزم البيانات المارة عبر المسار.",
+      "بوابة العبور تطلب جمع الكلمات لتمرير شاحنات الإمداد السيبراني."
+    ],
+    objectives: [
+      "إعادة تدوير خوارزمية العد داخل لوحة التحكم المركزية.",
+      "تعديل سجلات الشحن لتتطابق مع عدد الصناديق الفردية والمجمعة."
+    ],
+    vocab: [
+      { en: "bag", ar: "حقيبة" }, { en: "ticket", ar: "تذكرة" },
+      { en: "train", ar: "قطار" }, { en: "station", ar: "محطة" }
+    ],
+    dialogue: [
+      { speaker: "Handler", en: "How many active trains are inside the warehouse?", ar: "كم عدد القطارات النشطة داخل المستودع؟" },
+      { speaker: "Agent Hyliox", en: "Three trains are ready, and one bag is on the floor.", ar: "ثلاثة قطارات جاهزة، وحقيبة واحدة ملقاة على الأرض." },
+      { speaker: "Handler", en: "Watch out! Two men are walking into your sector.", ar: "احترس! رجلان يسيران باتجاه قطاعك الآن." }
+    ],
+    scramblePrompt: "رتب الجملة البرمجية لتسجيل الشحنة الواردة:",
+    scrambleCorrect: "The boxes contain files",
+    scrambleWords: ["contain", "boxes", "The", "files"],
+    quiz: [
+      { q: "Choose the correct systemic plural form: 'The scanner detected five _____ sneaking into the lab.'", a: ["man", "mans", "men", "menes"], c: 2 },
+      { q: "Complete the logistics register: 'We need to load all the security _____ onto the platform.'", a: ["box", "boxs", "boxes", "boxies"], c: 2 },
+      { q: "Select the correct individual count: 'The automated drone dropped one _____ near the perimeter.'", a: ["keys", "key", "keyes", "keyses"], c: 1 }
+    ],
+    grammarRule: "الأسماء المفردة والجمع (Singular vs Plural): نجمع الأسماء المنتظمة بإضافة (s) أو (es) إذا انتهى الاسم بـ (ch, sh, x, s, z). هناك أسماء شاذة تتغير تماماً في الجمع مثل (man -> men), (woman -> women), (child -> children)."
+  }
+);// تمديد مصفوفة المحطات (من المحطة 10 إلى المحطة 14) لتلتصق بالمحطات السابقة
+maps.push(
+  {
+    id: 10,
+    code: "SEC-10",
+    name: "ممر توزيع الطاقة المركزي",
+    icon: "⚡",
+    theme: "Grammar: Subject Pronouns (I, You, He, She, It, We, They)",
+    desc: "غرفة التحكم بشبكات الطاقة الكهربائية المغذية للمنشأة. لحقن بروتوكولات التشغيل، يجب توجيه الأوامر البرمجية باستخدام ضمائر الفاعل الصحيحة لتحديد الأنظمة المسؤولة عن ضخ الطاقة.",
+    intel: [
+      "المولدات الذكية مبرمجة للاستجابة فقط للأوامر التي تبدأ بضمير فاعل صريح.",
+      "النظام الأمني يفصل التيار تلقائياً عند غياب المعرّف الشخصي للمرسل."
+    ],
+    objectives: [
+      "إعادة تشغيل المولد الاحتياطي عبر توجيه أمر برامجي مباشر.",
+      "تحديد النواة المركزية المسؤولة عن تغذية كواشف الليزر وتعطيلها."
+    ],
+    vocab: [
+      { en: "sun", ar: "الشمس" }, { en: "air", ar: "هواء / جو" },
+      { en: "clock", ar: "ساعة حائط" }, { en: "target", ar: "الهدف" }
+    ],
+    dialogue: [
+      { speaker: "Agent Hyliox", en: "We need more electricity. It is fading.", ar: "نحتاج مزيداً من الكهرباء. إنها تتلاشى." },
+      { speaker: "Handler", en: "He is manually resetting the main switch right now.", ar: "هو يقوم بإعادة ضبط المفتاح الرئيسي يدوياً الآن." },
+      { speaker: "Agent Hyliox", en: "They are tracking our power consumption spikes.", ar: "إنهم يتتبعون قفزات استهلاكنا للطاقة." }
+    ],
+    scramblePrompt: "رتب الجملة البرمجية لتحديد المسؤول عن تشغيل المولد الخارجي:",
+    scrambleCorrect: "They power the grid",
+    scrambleWords: ["power", "They", "grid", "the"],
+    quiz: [
+      { q: "Choose the correct subject pronoun: '_____ controls the backup power system from his desk.'", a: ["He", "She", "It", "They"], c: 0 },
+      { q: "Complete the server boot command: 'The terminal is ready. _____ requires a secure password.'", a: ["We", "You", "It", "They"], c: 2 },
+      { q: "Bypass verification: 'Don't worry about the guards. _____ are currently off duty.'", a: ["He", "She", "We", "They"], c: 3 }
+    ],
+    grammarRule: "ضمائر الفاعل (Subject Pronouns): تُستخدم لاستبدال اسم الشخص أو الشيء الذي قام بالفعل. وهي: (I) أنا، (You) أنت/أنتم، (He) هو للمذكر، (She) هي للمؤنث، (It) هو/هي لغير العاقل، (We) نحن، (They) هم للجمع."
+  },
+  {
+    id: 11,
+    code: "SEC-11",
+    name: "مختبر التطوير الجيني",
+    icon: "🧪",
+    theme: "Grammar: Object Pronouns (Me, You, Him, Her, It, Us, Them)",
+    desc: "مختبر سري محصن مخصص لتطوير التكنولوجيا البيولوجية. لفتح الخزائن الرقمية للملفات، يجب توجيه حزم البيانات المخترقة وإرسالها إلى مخرجات محددة باستخدام ضمائر المفعول به.",
+    intel: [
+      "الأبواب الهيدروليكية تعمل بنظام توجيه المدخلات (Input-Output Matrix).",
+      "رقاقات البيانات تحتاج لتوجيه برمجي مباشر ليتم استقبالها بشكل آمن."
+    ],
+    objectives: [
+      "نقل الشيفرة المستخرجة إلى المساعد الذكي لاستبقاء الاتصال.",
+      "توجيه مصل التعطيل الرقمي نحو الخادم المصاب لإيقاف التطهير التلقائي."
+    ],
+    vocab: [
+      { en: "water", ar: "ماء" }, { en: "sugar", ar: "سكر" },
+      { en: "cup", ar: "كوب" }, { en: "menu", ar: "قائمة الطعام" }
+    ],
+    dialogue: [
+      { speaker: "Handler", en: "The main server is locking down. Send the key to me!", ar: "الخادم الرئيسي يغلق الآن. أرسل المفتاح إلي!" },
+      { speaker: "Agent Hyliox", en: "I found the chemical encryption. I am copying it now.", ar: "وجدت التشفير الكيميائي. أنا أنسخه الآن." },
+      { speaker: "Handler", en: "Good. The security guards are near. Avoid them.", ar: "جيد. حراس الأمن قريبون. تجنبهم." }
+    ],
+    scramblePrompt: "رتب الأمر البرمجي لتوجيه حزمة البيانات إلى العميل الميداني:",
+    scrambleCorrect: "Send the file to me",
+    scrambleWords: ["file", "to", "Send", "me", "the"],
+    quiz: [
+      { q: "Select the correct object pronoun injection: 'The administrator saw the hackers and chased _____ out.'", a: ["him", "them", "us", "it"], c: 1 },
+      { q: "Complete the routing command: 'This is a classified drive. Protect _____ with your life.'", a: ["me", "him", "it", "her"], c: 2 },
+      { q: "Bypass verification: 'The commander is waiting. Please call _____ immediately.'", a: ["him", "it", "them", "us"], c: 0 }
+    ],
+    grammarRule: "ضمائر المفعول به (Object Pronouns): تأتي بعد الفعل أو بعد حروف الجر ليدل على من وقع عليه الفعل. وهي: (me) أنا، (you) أنت، (him) هو، (her) هي، (its) لغير العاقل، (us) نحن، (them) هم."
+  },
+  {
+    id: 12,
+    code: "SEC-12",
+    name: "قبو الخزائن المغناطيسية",
+    icon: "🔓",
+    theme: "Grammar: Demonstrative Pronouns (This, That, These, Those)",
+    desc: "مستودع عملاق يحتوي على أجهزة تخزين ومصفوفات صلبة موزعة في أرجاء الغرفة. ستحتاج للإشارة الدقيقة إلى الوحدات القريبة والبعيدة لفك أقفالها الميكانيكية.",
+    intel: [
+      "الأقفال تعتمد على مستشعرات ليزرية تقيس المسافة البصرية والموقع.",
+      "الإشارة إلى هدف خاطئ تؤدي إلى إطلاق غاز الأعصاب الفوري."
+    ],
+    objectives: [
+      "تحديد وحدة التخزين القريبة التي تحتوي على مفتاح فك التشفير.",
+      "تعطيل هوائيات البث البعيدة المتماداة على السقف المعلق."
+    ],
+    vocab: [
+      { en: "bag", ar: "حقيبة" }, { en: "price", ar: "السعر" },
+      { en: "station", ar: "محطة" }, { en: "hacker", ar: "مخترق سيبراني" }
+    ],
+    dialogue: [
+      { speaker: "Agent Hyliox", en: "This console here is active, but those monitors over there are dead.", ar: "هذه اللوحة هنا نشطة، ولكن تلك الشاشات هناك معطلة." },
+      { speaker: "Handler", en: "Look at these cables at your feet. Cut the red one.", ar: "انظر إلى هذه الكابلات عند قدميك. اقطع الكابل الأحمر." },
+      { speaker: "Agent Hyliox", en: "Done. That flashing light on the ceiling stopped.", ar: "تم. ذلك الضوء الوامض على السقف توقف." }
+    ],
+    scramblePrompt: "رتب الشيفرة لتحديد مجموعة الخوادم القريبة المستهدفة بالفحص:",
+    scrambleCorrect: "These servers are active",
+    scrambleWords: ["Servers", "these", "active", "are"],
+    quiz: [
+      { q: "Bypass pointer selection: '_____ drive in my hand contains the core encryption matrix.'", a: ["This", "That", "These", "Those"], c: 0 },
+      { q: "Complete the tactical scan: 'Look at _____ high-voltage drones hovering way up there.'", a: ["this", "these", "that", "those"], c: 3 },
+      { q: "Select the proximity marker: '_____ wire right here is sparking. Stand back!'", a: ["That", "This", "Those", "These"], c: 1 }
+    ],
+    grammarRule: "أسماء الإشارة (Demonstrative Pronouns): تُستخدم لتحديد مكان الأشياء. (This) للمفرد القريب، (That) للمفرد البعيد، (These) للجمع القريب، و (Those) للجمع البعيد. تضمن دقة تحديد الأهداف السيبرانية."
+  },
+  {
+    id: 13,
+    code: "SEC-13",
+    name: "برج الاتصالات اللاسلكية",
+    icon: "📡",
+    theme: "Grammar: Wh-Questions (What, Who, Where, When, Why)",
+    desc: "قمة المنشأة حيث توجد هوائيات البث الخارجي. لضبط الترددات واختراق الشبكة الهوائية، يجب صياغة تساؤلات استعلامية دقيقة لاستجواب بروتوكولات الملقم.",
+    intel: [
+      "جدار الحماية يطلب استعلامات كاملة البنية لتأكيد أغراض الاتصال.",
+      "مصفوفة الترددات تتغير بناءً على توقيت وهوية المستخدم."
+    ],
+    objectives: [
+      "صياغة بروتوكول استعلام برامجي لمعرفة موقع خادم الأرشفة الرئيسي.",
+      "استجواب النظام لتحديد التوقيت الدقيق لإرسال البيانات المشفرة للقمر الصناعي."
+    ],
+    vocab: [
+      { en: "street", ar: "شارع" }, { en: "agent", ar: "عميل سري" },
+      { en: "ticket", ar: "تذكرة" }, { en: "tree", ar: "شجرة" }
+    ],
+    dialogue: [
+      { speaker: "Handler", en: "Who is accessing the main antenna right now?", ar: "من الذي يدخل إلى الهوائي الرئيسي في هذه اللحظة؟" },
+      { speaker: "Agent Hyliox", en: "Where is the override switch? I can't find it.", ar: "أين هو مفتاح التجاوز؟ لا يمكنني العثور عليه." },
+      { speaker: "Handler", en: "Why is the signal dropping? Check the power line.", ar: "لماذا تنخفض الإشارة؟ افحص خط الطاقة." }
+    ],
+    scramblePrompt: "رتب السؤال البرمجي لاستجواب قاعدة البيانات عن موقع الملف السري:",
+    scrambleCorrect: "Where is the file",
+    scrambleWords: ["file", "the", "Where", "is"],
+    quiz: [
+      { q: "Formulate the query token: '_____ is the current administrator of this security sector?'", a: ["What", "Who", "Where", "Why"], c: 1 },
+      { q: "Complete the diagnostic check: '_____ does the automated system purge expired access logs?'", a: ["Who", "When", "Which", "Whom"], c: 1 },
+      { q: "Identify the anomaly query: '_____ is the firewall rejecting our digital signature?'", a: ["Why", "Who", "Where", "What"], c: 0 }
+    ],
+    grammarRule: "أدوات الاستفهام (Wh-Questions): تُستخدم للحصول على معلومات محددة. (Who) للمساءلة عن الأشخاص، (What) للأشياء، (Where) للمكان، (When) للزمان، و (Why) للسبب. تكوينها يبدأ بالأداة ثم الفعل المساعد."
+  },
+  {
+    id: 14,
+    code: "SEC-14",
+    name: "مركز القيادة الميداني",
+    icon: "🏢",
+    theme: "Grammar: Articles (A, An, The)",
+    desc: "المكتب الرئيسي لإدارة العمليات الأمنية للمنشأة. الأجهزة هنا شديدة الحساسية وتطلب تحديد الهوية العامة أو المحددة بدقة متناهية عبر أدوات التعريف والتنكير المصممة أمنياً.",
+    intel: [
+      "النظام يرفض الأوامر الغامضة التي تخلط بين الأجهزة العامة والأجهزة المخصصة.",
+      "الكلمات التي تبدأ بحروف متحركة تتطلب معالجة برمجية خاصة (An Gateway)."
+    ],
+    objectives: [
+      "اختراق حاسوب مخصص (The Mainframe) بدلاً من أي جهاز عشوائي.",
+      "تعطيل إنذار الطوارئ العام لإتاحة ممر آمن لفرقة الدعم الإستراتيجي."
+    ],
+    vocab: [
+      { en: "security", ar: "الأمن / الحماية" }, { en: "cafe", ar: "مقهى" },
+      { en: "bench", ar: "مقعد خشبي" }, { en: "neon", ar: "نيون" }
+    ],
+    dialogue: [
+      { speaker: "Agent Hyliox", en: "I see an orange light blinking on the console.", ar: "أرى ضوءاً برتقالياً يومض على لوحة التحكم." },
+      { speaker: "Handler", en: "That is the alarm. Press the green button now.", ar: "هذا هو الإنذار. اضغط على الزر الأخضر الآن." },
+      { speaker: "Agent Hyliox", en: "I need a security pass to open this steel door.", ar: "أحتاج بطاقة أمان لفتح هذا الباب الفولاذي." }
+    ],
+    scramblePrompt: "رتب الجملة البرمجية لتعريف جهاز اختراق محدد في النظام:",
+    scrambleCorrect: "The computer is ready",
+    scrambleWords: ["ready", "computer", "The", "is"],
+    quiz: [
+      { q: "Select the correct indefinite article: 'The agent deployed _____ automated rootkit to hijack the elevator.'", a: ["a", "an", "the", "no article"], c: 1 },
+      { q: "Complete the specific device exploit: 'We successfully bypassed _____ firewall of the main storage room.'", a: ["a", "an", "the", "any"], c: 2 },
+      { q: "Bypass identification: 'The control room has _____ backup generator for emergencies.'", a: ["a", "an", "the", "some"], c: 0 }
+    ],
+    grammarRule: "أدوات التعريف والتنكير (Articles): نستخدم (A) قبل الاسم المفرد النكرة الذي يبدأ بحرف ساكن. ونستخدم (An) قبل الاسم المفرد النكرة الذي يبدأ بحرف متحرك (a, e, i, o, u). ونستخدم (The) للتعريف والتحديد لشيء معين ومعروف مسبقاً."
+  }
+);// تمديد مصفوفة المحطات (من المحطة 15 إلى المحطة 19) لتلتصق بالمحطات السابقة
+maps.push(
+  {
+    id: 15,
+    code: "SEC-15",
+    name: "ممر الأنابيب الفولاذية",
+    icon: "🛢️",
+    theme: "Grammar: Prepositions of Place (In, On, At)",
+    desc: "ممر سفلي ضيق يعج بأنابيب التبريد الفولاذية الممتدة عبر جدران المنشأة. الأنظمة الليزرية هنا حساسة ومبرمجة لرصد الأجسام بدقة بناءً على إحداثيات المواقع وحروف الجر المكانية.",
+    intel: [
+      "مستشعرات الحركة ترصد أي اختراق يقع في زوايا محددة.",
+      "مفاتيح العبور الإلكترونية مخبأة داخل تجاويف الأنابيب الرقمية."
+    ],
+    objectives: [
+      "تحديد الموقع الدقيق لملف فك التشفير المخزن داخل المصفوفة.",
+      "تجنب الليزر الستائري عبر التمركز الصحيح عند زوايا التقاطع الرقمي."
+    ],
+    vocab: [
+      { en: "station", ar: "محطة" }, { en: "water", ar: "ماء" },
+      { en: "public", ar: "عام / للعامة" }, { en: "target", ar: "الهدف" }
+    ],
+    dialogue: [
+      { speaker: "Handler", en: "Where are you exactly? I lost your signal.", ar: "أين أنت تحديداً؟ لقد فقدت إشارتك." },
+      { speaker: "Agent Hyliox", en: "I am at the entrance. The main drive is in the desk.", ar: "أنا عند المدخل. وحدة التخزين الرئيسية في المكتب." },
+      { speaker: "Handler", en: "Be careful. There is an active sensor on the wall.", ar: "كن حذراً. هناك مستشعر نشط على الجدار." }
+    ],
+    scramblePrompt: "رتب الجملة لتحديد موقع الترانزستور المستهدف:",
+    scrambleCorrect: "It is on the desk",
+    scrambleWords: ["desk", "is", "the", "on", "It"],
+    quiz: [
+      { q: "Select the correct spatial preposition: 'The encrypted memory chip is locked _____ the metallic safe.'", a: ["in", "on", "at", "under"], c: 0 },
+      { q: "Complete the location data: 'The automated drone landed _____ the roof of Sector 15.'", a: ["at", "in", "on", "inside"], c: 2 },
+      { q: "Bypass checkpoint: 'Meet the underground contact agent _____ the main train station exit.'", a: ["on", "at", "in", "above"], c: 1 }
+    ],
+    grammarRule: "حروف الجر المكانية (Prepositions of Place): نستخدم (In) للمساحات المغلقة أو المحاطة بحدود، ونستخدم (On) لملامسة الأسطح الفوقية، بينما نستخدم (At) لتحديد نقطة أو موقع محدد بدقة."
+  },
+  {
+    id: 16,
+    code: "SEC-16",
+    name: "مكتب الهندسة السيبرانية",
+    icon: "📐",
+    theme: "Grammar: Adjectives (Comparative / Superlative)",
+    desc: "المكتب المخصص لتطوير أنظمة الذكاء الاصطناعي وجدران الحماية. لتجاوز الحواسيب، ستحتاج للمقارنة بين كفاءة المعالجات وسرعة سحب البيانات واختيار الأسرع والأقوى لكسر التشفير.",
+    intel: [
+      "النظام يفاضل تلقائياً بين حزم البيانات ويسمح بمرور النسخة الأكثر أماناً.",
+      "جدار الحماية الحالي يعد الأقوى والأعقد في المنشأة بأكملها."
+    ],
+    objectives: [
+      "حقن معالج رقمي أسرع لتجاوز بروتوكول الفحص الزمني.",
+      "اختراق الشبكة الأقل حماية لتجنب لفت انتباه النظام الأمني."
+    ],
+    vocab: [
+      { en: "clock", ar: "ساعة حائط" }, { en: "price", ar: "السعر" },
+      { en: "hacker", ar: "مخترق سيبراني" }, { en: "agent", ar: "عميل سري" }
+    ],
+    dialogue: [
+      { speaker: "Agent Hyliox", en: "This computer is faster than the old terminal.", ar: "هذا الحاسوب أسرع من المحطة القديمة." },
+      { speaker: "Handler", en: "Good. We need the fastest tool to copy the mainframe.", ar: "جيد. نحتاج الأداة الأسرع لنسخ الخادم الرئيسي." },
+      { speaker: "Agent Hyliox", en: "The task is harder now, but I can bypass it.", ar: "المهمة أصعب الآن، لكنني قادر على تجاوزها." }
+    ],
+    scramblePrompt: "رتب التقرير البرمجي للمقارنة بين جدران الحماية السيبرانية:",
+    scrambleCorrect: "This wall is stronger",
+    scrambleWords: ["stronger", "is", "wall", "This"],
+    quiz: [
+      { q: "Inject the comparative token: 'The new encryption key is _____ than the old protocol.'", a: ["safe", "safer", "safest", "more safe"], c: 1 },
+      { q: "Complete the server analysis: 'This mainframe has the _____ database security in the facility.'", a: ["large", "larger", "largest", "most large"], c: 2 },
+      { q: "Bypass verification: 'Our cyber tool is _____ than their military firewall.'", a: ["good", "better", "best", "gooder"], c: 1 }
+    ],
+    grammarRule: "الصفات والمقارنة والتفضيل (Comparative/Superlative): للمقارنة بين شيئين نضيف (er) للصفة القصيرة يتبعها (than). ولتفضيل شيء على الكل نضع (the) قبل الصفة ونضيف (est) لنهايتها."
+  },
+  {
+    id: 17,
+    code: "SEC-17",
+    name: "صالة الأرشفة والتخزين",
+    icon: "🗄️",
+    theme: "Grammar: There is / There are",
+    desc: "غرفة الأرشفة المركزية التي تضم مئات الأدراج الإلكترونية والخزائن الصلبة. لتنظيم الفحص، يعتمد النظام البرمجي على أكواد التحقق من الوجود لتأكيد تواجد الحزم الفردية أو المجموعات الكثيفة.",
+    intel: [
+      "مصفوفة التخزين تؤكد الصلاحية عند استبيان وجود الملف المستهدف.",
+      "الحراس الميدانيون ينتشرون بكثافة عالية في الممرات المؤدية للقاعة."
+    ],
+    objectives: [
+      "تأكيد وجود ثغرة برمجية واحدة داخل النظام للولوج السريع.",
+      "جرد الملفات الرقمية المخزنة للتأكد من شمولية التنزيل."
+    ],
+    vocab: [
+      { en: "bag", ar: "حقيبة" }, { en: "menu", ar: "قائمة الطعام" },
+      { en: "street", ar: "شارع" }, { en: "garden", ar: "حديقة" }
+    ],
+    dialogue: [
+      { speaker: "Handler", en: "Is there an admin laptop on the metal desk?", ar: "هل هنالك حاسوب محمول للمشرف على المكتب المعدني؟" },
+      { speaker: "Agent Hyliox", en: "Yes, there is a laptop, and there are three bags too.", ar: "نعم، هنالك حاسوب محمول، وهنالك ثلاث حقائب أيضاً." },
+      { speaker: "Handler", en: "Excellent. Check inside the bags for written backup codes.", ar: "ممتاز. افحص داخل الحقائب بحثاً عن أكواد احتياطية مكتوبة." }
+    ],
+    scramblePrompt: "رتب البرومبت البرمجي للتحقق من وجود حزم الأمان الفردية:",
+    scrambleCorrect: "There is a file",
+    scrambleWords: ["file", "a", "is", "There"],
+    quiz: [
+      { q: "Select the existential token: '_____ many tactical guards waiting outside the main gateway.'", a: ["There is", "There are", "Is there", "Are there"], c: 1 },
+      { q: "Complete the diagnostic line: '_____ an unpatched security glitch in the server code.'", a: ["There are", "There is", "Is there", "Are there"], c: 1 },
+      { q: "Bypass verification: '_____ any encrypted logs remaining inside this data partition?'", a: ["There is", "There are", "Is there", "Are there"], c: 3 }
+    ],
+    grammarRule: "التعبير عن الوجود (There is / There are): نستخدم (There is) للمفرد للتأكيد على وجود شيء واحد في مكان ما. ونستخدم (There are) للجمع للتأكيد على وجود مجموعة من الأشياء."
+  },
+  {
+    id: 18,
+    code: "SEC-18",
+    name: "بوابة المعايرة الضوئية",
+    icon: "🖲️",
+    theme: "Grammar: Quantifiers (Some / Any)",
+    desc: "نقطة تفتيش إلكترونية تعتمد على موازنة الشحنات والتحقق الكمي من الحزم البرمجية المارة. العبور يتطلب تصفية حزم المعطيات واستخدام محددات الكمية الصحيحة للإثبات أو النفي التام.",
+    intel: [
+      "جدار الحماية يطلب تأكيداً كمياً غير محدد لتمرير البيانات الإيجابية.",
+      "النظام يرفض تمرير أي حزمة تحتوي على شبهة برمجية في صياغة النفي."
+    ],
+    objectives: [
+      "حقن كمية من التعليمات البرمجية لتشتيت الكواشف الرقمية.",
+      "تطهير المسار عبر نفي وجود أي ملف ضار قد يفجر الإنذار."
+    ],
+    vocab: [
+      { en: "tea", ar: "شاي" }, { en: "sugar", ar: "سكر" },
+      { en: "cup", ar: "كوب" }, { en: "tree", ar: "شجرة" }
+    ],
+    dialogue: [
+      { speaker: "Agent Hyliox", en: "I need some help here. The lock is complex.", ar: "أحتاج بعض المساعدة هنا. القفل معقد." },
+      { speaker: "Handler", en: "Do you have any backup tools left in your kit?", ar: "هل المتبقي لديك أي أدوات احتياطية في عدتك؟" },
+      { speaker: "Agent Hyliox", en: "No, I do not have any tools, but I see some wires.", ar: "لا، لا أملك أي أدوات، ولكنني أرى بعض الأسلاك." }
+    ],
+    scramblePrompt: "رتب الأمر لحقن بعض الأكواد العشوائية لتفجير جدار الحماية:",
+    scrambleCorrect: "Inject some exploit code",
+    scrambleWords: ["code", "some", "Inject", "exploit"],
+    quiz: [
+      { q: "Bypass the security filter: 'The network administrator found _____ suspicious login attempts.'", a: ["any", "some", "no", "much"], c: 1 },
+      { q: "Complete the validation failure: 'The clean scanner did not detect _____ virus signatures today.'", a: ["some", "any", "no", "many"], c: 1 },
+      { q: "Select the interrogation token: 'Did the security drone record _____ anomalies during the patrol?'", a: ["some", "any", "no", "much"], c: 1 }
+    ],
+    grammarRule: "محددات الكمية (Some / Any): نستخدم (Some) في الجمل الإيجابية والعرض والطلب وتعني 'بعض'. ونستخدم (Any) في الجمل المنفية والاستفهامات والأسئلة وتعني 'أي'."
+  },
+  {
+    id: 19,
+    code: "SEC-19",
+    name: "غرفة المولدات المغناطيسية",
+    icon: "🧲",
+    theme: "Grammar: Adverbs of Frequency (Always, Usually, Never...)",
+    desc: "مركز توليد الحقول المغناطيسية لحماية أقراص الخوادم. الأبواب هنا تفتح وتغلق بناءً على خوارزمية زمنية تكرارية تحاكي التردد والعادات الأمنية الثابتة للحراس والمشرفين.",
+    intel: [
+      "جدول دوريات الحراسة يتحرك بنمط تكراري ثابت وقابل للتنبؤ البرمجي.",
+      "أنظمة الدفاع المتقدمة لا تنام أبداً وتعمل على مدار الساعة دون توقف."
+    ],
+    objectives: [
+      "مزامنة وقت التسلل مع توقيت تراجع الحراس الدوري.",
+      "تعطيل مستشعرات الليزر المغناطيسي التي لا تتوقف عن المسح أبداً."
+    ],
+    vocab: [
+      { en: "sun", ar: "الشمس" }, { en: "neon", ar: "نيون" },
+      { en: "bench", ar: "مقعد خشبي" }, { en: "target", ar: "الهدف" }
+    ],
+    dialogue: [
+      { speaker: "Handler", en: "The main patrol always checks that corridor at midnight.", ar: "دورية الحراسة الرئيسية تفحص ذلك الممر دائماً عند منتصف الليل." },
+      { speaker: "Agent Hyliox", en: "I usually wait behind the steel pillar until they pass.", ar: "أنا عادةً أنتظر خلف العمود الفولاذي حتى يمروا." },
+      { speaker: "Handler", en: "Good. They never check the sub-ceiling panels. Crawl there.", ar: "جيد. هم لا يفحصون ألواح السقف الفرعية أبداً. ازحف هناك." }
+    ],
+    scramblePrompt: "رتب الخوارزمية لبرمجة نمط التكرار الخاص بالفيروس الرقمي:",
+    scrambleCorrect: "Always attack the root",
+    scrambleWords: ["root", "attack", "the", "Always"],
+    quiz: [
+      { q: "Choose the correct frequency adverb position: 'The military defense grid _____ updates its primary firewall.'", a: ["always", "is always", "always is", "never"], c: 0 },
+      { q: "Complete the operational vulnerability: 'The backup system _____ fails if the temperature rises.'", a: ["never", "sometimes", "always", "rarely"], c: 1 },
+      { q: "Bypass verification: 'Untrained personnel are _____ allowed to enter the core mainframe hub.'", a: ["always", "usually", "never", "often"], c: 2 }
+    ],
+    grammarRule: "ظروف التكرار (Adverbs of Frequency): تُستخدم لبيان عدد مرات حدوث الفعل. مثل (Always) دائماً 100%، (Usually) عادةً 80%، (Sometimes) أحياناً 50%، (Never) أبداً 0%. تأتي قبل الفعل الأساسي وبعد Verb to be."
+  }
+);// تمديد مصفوفة المحطات (من المحطة 20 إلى المحطة 25 والأخيرة) لتلتصق بالمحطات السابقة
+maps.push(
+  {
+    id: 20,
+    code: "SEC-20",
+    name: "ممر الليزر المتقاطع",
+    icon: "🚨",
+    theme: "Grammar: Prepositions of Time (In, On, At)",
+    desc: "ممر أمني شديد الخطورة محاط بأشعة ليزرية قاتلة تتغير شبكتها بناءً على توقيتات زمنية صارمة للغاية. العبور يتطلب مزامنة حزم الاختراق مع حروف الجر الزمنية الصحيحة.",
+    intel: [
+      "شبكة الليزر تنطفئ تلقائياً لأجزاء من الثانية في أوقات محددة.",
+      "تتغير الشيفرة بالكامل في أيام العطلات الأسبوعية والمواسم."
+    ],
+    objectives: [
+      "مزامنة الفيروس لتعطيل الكواشف عند الساعة الواحدة تماماً.",
+      "تأمين ممر الخروج السريع قبل نوبة التحديث الشاملة في الصباح."
+    ],
+    vocab: [
+      { en: "clock", ar: "ساعة حائط" }, { en: "public", ar: "عام / للعامة" },
+      { en: "station", ar: "محطة" }, { en: "target", ar: "الهدف" }
+    ],
+    dialogue: [
+      { speaker: "Handler", en: "The main grid resets at 01:00 AM sharp. Be ready.", ar: "الشبكة الرئيسية تعاد تهيئتها عند الساعة الواحدة صباحاً تماماً. كن مستعداً." },
+      { speaker: "Agent Hyliox", en: "I can bypass the backup scanners on Monday.", ar: "أستطيع تجاوز الماسحات الاحتياطية يوم الإثنين." },
+      { speaker: "Handler", en: "Good. The facility is completely quiet in the winter.", ar: "جيد. المنشأة تكون هادئة تماماً في فصل الشتاء." }
+    ],
+    scramblePrompt: "رتب الأمر لمزامنة توقيت الهجوم مع الخادم الرئيسي للوقت:",
+    scrambleCorrect: "Execute attack at midnight",
+    scrambleWords: ["midnight", "at", "Execute", "attack"],
+    quiz: [
+      { q: "Select the correct temporal injection: 'The primary firewall automated sequence initiates _____ exactly 04:30 PM.'", a: ["in", "on", "at", "during"], c: 2 },
+      { q: "Complete the facility schedule log: 'The maintenance androids sweep the corridors _____ Fridays.'", a: ["at", "in", "on", "by"], c: 2 },
+      { q: "Bypass verification: 'The classified military database was compiled _____ 2085.'", a: ["at", "on", "in", "since Benton"], c: 2 }
+    ],
+    grammarRule: "حروف الجر الزمنية (Prepositions of Time): نستخدم (At) مع الأوقات المحددة والساعات والليل (at 5:00, at night). ونستخدم (On) مع الأيام والتواريخ (on Monday, on May 24). ونستخدم (In) مع الأشهر، السنوات، الفصول، وفترات النهار الطويلة (in 2089, in winter)."
+  },
+  {
+    id: 21,
+    code: "SEC-21",
+    name: "مكتب الإدارة العليا",
+    icon: "👔",
+    theme: "Grammar: Pronouns Imperative (Do / Don't)",
+    desc: "المكتب الفخم للمدير التنفيذي للأمن السيبراني. النظام الأمني هنا مباشر ويتلقى الأوامر بصيغة برمجية حتمية وقاطعة (صيغة الأمر لإعطاء الصلاحيات الفورية أو حظرها).",
+    intel: [
+      "المنظومة مصممة لتلقي الأوامر المباشرة كرموز تشغيل عليا الحصانة.",
+      "التحذيرات الأمنية تمنع أي تراجع أو إدخال خاطئ عبر بروتوكول الحظر."
+    ],
+    objectives: [
+      "إصدار أمر فوري للمخدم لحذف ملف التتبع العكسي لموقعك.",
+      "حقن كود الحظر الصارم لمنع جدار الحماية من إرسال إنذار خارجي."
+    ],
+    vocab: [
+      { en: "menu", ar: "قائمة الطعام" }, { en: "price", ar: "السعر" },
+      { en: "bag", ar: "حقيبة" }, { en: "security", ar: "الأمن / الحماية" }
+    ],
+    dialogue: [
+      { speaker: "Handler", en: "Click the flashing red icon on your screen right now!", ar: "اضغط على الأيقونة الحمراء الوامضة على شاشتك الآن!" },
+      { speaker: "Agent Hyliox", en: "Wait! Do not touch that silver wire. It is a trap.", ar: "انتظر! لا تلمس ذلك السلك الفضي. إنه فخ." },
+      { speaker: "Handler", en: "Understood. Copy the encryption database immediately.", ar: "مفهوم. انسخ قاعدة بيانات التشفير فوراً." }
+    ],
+    scramblePrompt: "رتب الشيفرة لإصدار أمر تنزيل قسري للملف السري المتكامل:",
+    scrambleCorrect: "Download the file now",
+    scrambleWords: ["file", "now", "Download", "the"],
+    quiz: [
+      { q: "Inject the imperative operational token: '_____ disconnect the primary coolant link under any condition!'", a: ["Do not", "Don't not", "Not", "No"], c: 0 },
+      { q: "Complete the administrative command: '_____ this encryption override key directly into the terminal core.'", a: ["Insert", "Inserts", "Inserted", "Inserting"], c: 0 },
+      { q: "Select the defense override: '_____ touch the system mainframe before isolating the voltage lines.'", a: ["Not", "Don't", "Doesn't", "Never not"], c: 1 }
+    ],
+    grammarRule: "صيغة الأمر (Imperatives): تُستخدم لإعطاء تعليمات برمجية أو أوامر مباشرة. تبدأ الجملة بالفعل مجرداً في مصدره وبدون فاعل (مثل: Insert, Download)، وفي حالة النهي والنفي الصارم نستخدم (Do not / Don't) متبوعاً بالفصل مجرداً."
+  },
+  {
+    id: 22,
+    code: "SEC-22",
+    name: "قبو الخوادم الاحتياطية",
+    icon: "💾",
+    theme: "Grammar: Question Tags",
+    desc: "قبو مخفي عميق يضم مصفوفات التخزين الرديفة التي تنسخ بيانات المنشأة أولاً بأول. لضمان عدم كشف التسلل، يتطلب النظام تأكيد صحة البيانات عبر الأسئلة المذيلة.",
+    intel: [
+      "المخدم الرديف يطلب تأكيداً لغوياً عكسياً للتحقق من سلامة الأوامر.",
+      "الأسئلة المذيلة الخاطئة تؤدي إلى إغلاق الهيكل المعدني بالكامل."
+    ],
+    objectives: [
+      "تأكيد صحة كود الاختراق المحقون باستخدام التوثيق العكسي المذيل.",
+      "استخراج ملفات الأرشفة دون التسبب في تباين السجلات الدورية للمزامنة."
+    ],
+    vocab: [
+      { en: "hacker", ar: "مخترق سيبراني" }, { en: "agent", ar: "عميل سري" },
+      { en: "garden", ar: "حديقة" }, { en: "tree", ar: "شجرة" }
+    ],
+    dialogue: [
+      { speaker: "Agent Hyliox", en: "You are the primary station operator, aren't you?", ar: "أنت مشغل المحطة الرئيسية، أليس كذلك؟" },
+      { speaker: "Handler", en: "Yes. The security system is offline now, isn't it?", ar: "نعم. النظام الأمني خارج التغطية الآن، أليس كذلك؟" },
+      { speaker: "Agent Hyliox", en: "Correct. The guards didn't see our signal, did they?", ar: "صحيح. الحراس لم يروا إشارتنا، أليس كذلك؟" }
+    ],
+    scramblePrompt: "رتب السؤال المذيل لتأكيد تجاوز جدار الحماية بنجاح:",
+    scrambleCorrect: "It is safe isn't it",
+    scrambleWords: ["it", "isn't", "safe", "is", "It"],
+    quiz: [
+      { q: "Bypass verification logic: 'The digital proxy code is currently fully encrypted, _____?'", a: ["is it?", "isn't it?", "it is?", "does it?"], c: 1 },
+      { q: "Complete the tactical query: 'The surveillance drones didn't capture our infrared trace, _____?'", a: ["did they?", "didn't they?", "do they?", "are they?"], c: 0 },
+      { q: "Select the correct system confirmation tag: 'You can extract the file root, _____?'", a: ["can you?", "cannot you?", "can't you?", "do you?"], c: 2 }
+    ],
+    grammarRule: "الأسئلة المذيلة (Question Tags): سؤال قصير يوضع في نهاية الجملة للتأكيد. إذا كانت الجملة الأصلية مثبتة يكون السؤال المذيل منفياً، وإذا كانت الجملة منفية يكون السؤال المذيل مثبتاً، باستخدام الفعل المساعد نفسه والضمير المتطابق."
+  },
+  {
+    id: 23,
+    code: "SEC-23",
+    name: "مستودع الأسلحة الرقمية",
+    icon: "🛡️",
+    theme: "Grammar: Adjectives Order",
+    desc: "المخزن التكنولوجي المحصن حيث يتم تشفير برمجيات الدفاع الهجومي المضاد. فك أقفال هذه العتاد يتطلب ترتيباً دقيقاً ومتناهياً للصفات البرمجية لوصف مفاتيح التشفير المصمتة.",
+    intel: [
+      "بوابات الفولاذ تفتح فقط عندما تترتب الصفات الهيكلية للمفتاح بدقة.",
+      "النظام يرفض أي ملف تعريفي يخل بالترتيب القياسي العالمي للوصف."
+    ],
+    objectives: [
+      "وصف وتحديد رقاقة الأمان الفولاذية المطلوبة لفك قفل الدرع البصري.",
+      "تجهيز البرمجية الهجومية المضادة وفقاً للمواصفات الفيزيائية المعتمدة."
+    ],
+    vocab: [
+      { en: "tea", ar: "شاي" }, { en: "sugar", ar: "سكر" },
+      { en: "cup", ar: "كوب" }, { en: "water", ar: "ماء" }
+    ],
+    dialogue: [
+      { speaker: "Handler", en: "Look for a small square silicon card on the shelf.", ar: "ابحث عن بطاقة سيليكون صغيرة مربعة الشكل على الرف." },
+      { speaker: "Agent Hyliox", en: "I found it. It is protected by a heavy black metal box.", ar: "لقد وجدتها. إنها محمية بصندوق معدني أسود ثقيل." },
+      { speaker: "Handler", en: "Excellent. Insert it into the terminal to unlock the armory.", ar: "ممتاز. أدخلها في المحطة لفتح مستودع الأسلحة." }
+    ],
+    scramblePrompt: "رتب الصفات البرمجية لوصف جهاز فك التشفير المستخرج بدقة:",
+    scrambleCorrect: "A wonderful new digital tool",
+    scrambleWords: ["digital", "tool", "wonderful", "A", "new"],
+    quiz: [
+      { q: "Bypass the descriptive matrix filter: 'The core mainframe database is safely stored inside a _____ container.'", a: ["huge blue steel", "steel huge blue", "blue steel huge", "huge steel blue"], c: 0 },
+      { q: "Complete the device asset log: 'The operative left a _____ decryptor hidden beneath the control board.'", a: ["modern small square", "small square modern", "square small modern", "small modern square"], c: 3 },
+      { q: "Select the correct syntactic string: 'The technician replaced the expired lines with a _____ cable.'", a: ["long red copper", "copper red long", "red long copper", "long copper red"], c: 0 }
+    ],
+    grammarRule: "ترتيب الصفات (Adjectives Order): عند استخدام عدة صفات لوصف اسم واحد، يجب ترتيبها وفق النسق القياسي التالي: (Opinion الرأي) -> (Size الحجم) -> (Age العمر) -> (Shape الشكل) -> (Color اللون) -> (Origin الأصل) -> (Material المادة)."
+  },
+  {
+    id: 24,
+    code: "SEC-24",
+    name: "ممر الطوارئ والهروب الرديف",
+    icon: "🏃",
+    theme: "Grammar: Prepositions of Direction (To, Into, Out of)",
+    desc: "الممر اللوجستي السريع المؤدي إلى خارج المنشأة. أنظمة التتبع الفضائي ترصد اتجاهات الحركة، ويجب صياغة مسارات العبور وحقن اتجاهات التدفق البرمجي بدقة فائقة لتفادي حقول الألغام.",
+    intel: [
+      "مستشعرات الضغط الستيريو تراقب اتجاه الحركة للمقذوفات والحزم.",
+      "بوابة التدفق الخارجي تفتح فقط عند حقن بروتوكولات الخروج الصريحة."
+    ],
+    objectives: [
+      "توجيه حزم البيانات المستخرجة إلى خارج خوادم المنشأة عبر الشبكة.",
+      "تأمين ممر الهروب الفيزيائي للعميل قبل إغلاق بوابات الطوارئ الثقيلة."
+    ],
+    vocab: [
+      { en: "street", ar: "شارع" }, { en: "neon", ar: "نيون" },
+      { en: "agent", ar: "عميل سري" }, { en: "target", ar: "الهدف" }
+    ],
+    dialogue: [
+      { speaker: "Agent Hyliox", en: "I am running into the central command sector now.", ar: "أنا أركض متجهاً إلى داخل قطاع القيادة المركزي الآن." },
+      { speaker: "Handler", en: "Hurry up! Transfer all the extracted intelligence to the agency.", ar: "أسرع! انقل جميع المعلومات الاستخباراتية المستخرجة إلى الوكالة." },
+      { speaker: "Agent Hyliox", en: "Data sent. I am stepping out of the danger zone.", ar: "تم إرسال البيانات. أنا أخطو الآن إلى خارج منطقة الخطر." }
+    ],
+    scramblePrompt: "رتب الكود لتوجيه حزم الاختراق والبيانات مباشرة نحو الخادم الخارجي للوكالة:",
+    scrambleCorrect: "Send data to the server",
+    scrambleWords: ["server", "data", "to", "Send", "the"],
+    quiz: [
+      { q: "Select the correct dynamic direction indicator: 'The malware injected itself smoothly _____ the core system kernel.'", a: ["to", "into", "out of", "at"], c: 1 },
+      { q: "Complete the evacuation path log: 'The extraction squad successfully moved the agent _____ the burning facility.'", a: ["into", "to", "out of", "through into"], c: 2 },
+      { q: "Bypass checkpoint trajectory: 'The tactical drone is flying directly _____ the main transmission antenna.'", a: ["to", "into", "out of", "at"], c: 0 }
+    ],
+    grammarRule: "حروف الجر الدالة على الحركة والاتجاه (Prepositions of Direction): نستخدم (To) للتوجه نحو مكان أو نقطة محددة. ونستخدم (Into) للتحرك ليدخل الشيء إلى داخل مساحة مغلقة أو نظام عميق. ونستخدم (Out of) للتحرك للخروج من مساحة مغلقة."
+  },
+  {
+    id: 25,
+    code: "SEC-25",
+    name: "النواة المركزية والمخترق الرئيسي",
+    icon: "👑",
+    theme: "Grammar: Future Simple (Will / Won't)",
+    desc: "المحطة الأخيرة وغرفة التحكم المركزية الكبرى للمنشأة بأكملها. هنا تكتمل المهمة الكبرى ويتم تحديد مصير المستقبل الرقمي بالكامل؛ إما السيطرة المطلقة على المنشأة أو التدمير الذاتي الاحترازي.",
+    intel: [
+      "نواة النظام تنتظر الأمر النهائي لتقرير المصير التشغيلي المستقبلي.",
+      "جدران الحماية الخارجية ستنهار بالكامل بمجرد تفعيل كود التدمير."
+    ],
+    objectives: [
+      "حقن بروتوكول التدمير الذاتي الشامل لمنع المنشأة المعادية من العمل مستقبلاً.",
+      "تأمين السيطرة التامة وإرسال تأكيد النصر النهائي الموثق لوكالة HYLIOX."
+    ],
+    vocab: [
+      { en: "sun", ar: "الشمس" }, { en: "air", ar: "هواء / جو" },
+      { en: "clock", ar: "ساعة حائط" }, { en: "target", ar: "الهدف" }
+    ],
+    dialogue: [
+      { speaker: "Handler", en: "This single command will change the future of global cyber security.", ar: "هذا الأمر البرمجي الواحد سيغير مستقبل الأمن السيبراني العالمي." },
+      { speaker: "Agent Hyliox", en: "I am ready. The enemy will won't recover from this breach.", ar: "أنا مستعد. العدو لن يتعافى أبداً من هذا الاختراق الفتاك." },
+      { speaker: "Handler", en: "Excellent work, agent. Hyliox will always remember your victory.", ar: "عمل ممتاز يا عميل. وكالة هيلوكس ستتذكر نصرك دائماً." }
+    ],
+    scramblePrompt: "رتب الأمر البرمجي الأخير لتأكيد السيطرة المستقبلية التامة ونهاية البروتوكول:",
+    scrambleCorrect: "We will control the facility",
+    scrambleWords: ["facility", "will", "We", "the", "control"],
+    quiz: [
+      { q: "Bypass the ultimate master lock: 'If we execute the wipe script now, the enemy server _____ reboot again.'", a: ["will", "won't", "is not", "does not"], c: 1 },
+      { q: "Complete the prophecy protocol: 'With this cryptographic victory, our agency _____ secure the network future.'", a: ["will", "won't", "shall not", "are to"], c: 0 },
+      { q: "Select the ultimate absolute assurance: 'The system logs _____ disintegrate within exactly five seconds.'", a: ["won't", "will", "is going to", "does"], c: 1 }
+    ],
+    grammarRule: "المستقبل البسيط (Future Simple): يُستخدم للتعبير عن أحداث، قرارات، أو توقعات ستقع في المستقبل. نستخدم (Will) للإثبات والتأكيد بمعنى 'سوف'، ونستخدم (Will not / Won't) للنفي القاطع بمعنى 'لن'. يليهما الفعل مجرداً."
+  }
+);// 1. NAVIGATION & VIEW CONTROLLER
+function showView(viewId) {
+  AudioEngine.play('blip');
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  const targetView = document.getElementById(viewId);
+  if (targetView) targetView.classList.add('active');
+
+  if (viewId === 'intro-view') {
+    renderIntroMissionList();
+  } else if (viewId === 'map-view') {
+    renderMapGrid();
+  }
+}
+
+// 2. RENDER MISSION MANIFEST (INTRO SIDEBAR)
+function renderIntroMissionList() {
+  const container = document.getElementById('intro-mission-list');
+  if (!container) return;
+  container.innerHTML = '';
+
+  maps.forEach(m => {
+    const isUnlocked = m.id <= GameState.unlockedStationId;
+    const isCompleted = GameState.completedStations.includes(m.id);
+    
+    let statusClass = 'locked';
+    let statusTxt = '✖ مقفل';
+    if (isCompleted) { statusClass = 'completed'; statusTxt = '✓ مخترق'; }
+    else if (isUnlocked) { statusClass = 'unlocked'; statusTxt = '⚡ متاح'; }
+
+    const item = document.createElement('div');
+    item.className = `mission-item ${statusClass}`;
+    item.innerHTML = `
+      <div class="mi-left"><span>${m.code}</span> - ${m.name}</div>
+      <div class="mi-status">${statusTxt}</div>
+    `;
+    container.appendChild(item);
+  });
+}
+
+// 3. RENDER STATIONS GRID (MAP VIEW)
+function renderMapGrid() {
+  const grid = document.getElementById('stations-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+
+  maps.forEach(m => {
+    const isUnlocked = m.id <= GameState.unlockedStationId;
+    const isCompleted = GameState.completedStations.includes(m.id);
+    const isSelected = GameState.selectedStationIdInMap === m.id;
+
+    let stateClass = 'locked';
+    if (isCompleted) stateClass = 'completed';
+    else if (isUnlocked) stateClass = 'unlocked';
+    if (isSelected) stateClass += ' active';
+
+    const node = document.createElement('div');
+    node.className = `station-node ${stateClass}`;
+    node.innerHTML = `
+      <div class="node-icon">${m.icon}</div>
+      <div class="node-code">${m.code}</div>
+      <div class="node-name">${m.name}</div>
+    `;
+
+    if (isUnlocked) {
+      node.onclick = () => {
+        GameState.selectedStationIdInMap = m.id;
+        AudioEngine.play('blip');
+        renderMapGrid();
+        showMapDetail(m);
+      };
+    }
+    grid.appendChild(node);
+  });
+
+  const startBtn = document.getElementById('map-start-btn');
+  if (startBtn) {
+    if (GameState.selectedStationIdInMap) {
+      startBtn.removeAttribute('disabled');
+    } else {
+      startBtn.setAttribute('disabled', 'true');
+    }
+  }
+}
+
+// 4. DISPLAY STATION DETAILS SIDEBAR
+function showMapDetail(station) {
+  document.getElementById('map-detail-empty').classList.add('hidden');
+  const content = document.getElementById('map-detail-content');
+  content.classList.remove('hidden');
+
+  document.getElementById('md-title').textContent = `${station.code} // ${station.name}`;
+  document.getElementById('md-theme').textContent = station.theme;
+  document.getElementById('md-body').textContent = station.desc;
+
+  const vocabWrap = document.getElementById('md-vocab');
+  vocabWrap.innerHTML = '';
+  station.vocab.forEach(v => {
+    const chip = document.createElement('span');
+    chip.className = 'vocab-chip';
+    chip.textContent = `${v.en} (${v.ar})`;
+    vocabWrap.appendChild(chip);
+  });
+}
+
+// 5. INITIATE STATION MISSION
+function startSelectedStation() {
+  if (!GameState.selectedStationIdInMap) return;
+  GameState.currentStationId = GameState.selectedStationIdInMap;
+  
+  const station = maps.find(m => m.id === GameState.currentStationId);
+  if (!station) return;
+
+  // Setup Scenario View
+  document.getElementById('sc-badge').textContent = `INFILTRATION TARGET // ${station.code}`;
+  document.getElementById('sc-title-en').textContent = station.name;
+  document.getElementById('sc-title-ar').textContent = station.theme;
+  document.getElementById('sc-story').innerHTML = `<p>${station.desc}</p><p class="grammar-box">💡 <b>بروتوكول القواعد للمحطة:</b><br>${station.grammarRule}</p>`;
+
+  const intelList = document.getElementById('sc-intel');
+  intelList.innerHTML = '';
+  station.intel.forEach(i => { intelList.innerHTML += `<li>${i}</li>`; });
+
+  const objList = document.getElementById('sc-objectives');
+  objList.innerHTML = '';
+  station.objectives.forEach(o => { objList.innerHTML += `<li>${o}</li>`; });
+
+  showView('scenario-view');
+}
+
+// 6. GAMEPLAY ENGINE & PHASES VARIABLE CONTROLLERS
+let currentPhase = 1; 
+let currentQuizIndex = 0;
+let selectedWordsForScramble = [];
+
+function launchGameplay() {
+  currentPhase = 1;
+  currentQuizIndex = 0;
+  showView('game-view');
+  loadPhase();
+}
+
+function loadPhase() {
+  const station = maps.find(m => m.id === GameState.currentStationId);
+  
+  // Highlight Stepper UI
+  for (let i = 1; i <= 4; i++) {
+    const stepEl = document.getElementById(`ps-${i}`);
+    stepEl.classList.remove('active', 'done');
+    if (i < currentPhase) stepEl.classList.add('done');
+    else if (i === currentPhase) stepEl.classList.add('active');
+  }
+
+  // Sync Header Info
+  document.getElementById('g-code').textContent = station.code;
+  document.getElementById('g-name').textContent = station.name;
+  document.getElementById('g-theme').textContent = station.theme;
+
+  const contentWrap = document.getElementById('game-content');
+  contentWrap.innerHTML = '';
+
+  const nextBtn = document.getElementById('next-btn');
+  const extraBtn = document.getElementById('extra-btn');
+  nextBtn.setAttribute('disabled', 'true');
+  extraBtn.classList.add('hidden');
+
+  // Trigger Phase Content Builder
+  if (currentPhase === 1) {
+    setupPhase1(station, contentWrap, nextBtn);
+  } else if (currentPhase === 2) {
+    setupPhase2(station, contentWrap, nextBtn);
+  } else if (currentPhase === 3) {
+    setupPhase3(station, contentWrap, nextBtn, extraBtn);
+  } else if (currentPhase === 4) {
+    setupPhase4(station, contentWrap, nextBtn);
+  }
+}
+
+// 7. TEXT DICTIONARY LOOKUP OVERLAY TRIGGER
+function createTextWithTooltips(text) {
+  const words = text.split(/(\s+|,|\.|\?|!)/);
+  const frag = document.createDocumentFragment();
+
+  words.forEach(w => {
+    const clean = w.toLowerCase().replace(/[^a-z]/g, '');
+    if (clean && FullDictionary[clean]) {
+      const span = document.createElement('span');
+      span.className = 'word-tooltip';
+      span.textContent = w;
+      
+      span.onclick = (e) => {
+        e.stopPropagation();
+        triggerDictionaryPopup(clean);
+      };
+      frag.appendChild(span);
+    } else {
+      const txt = document.createTextNode(w);
+      frag.appendChild(txt);
+    }
+  });
+
+  return frag;
+}
+
+function triggerDictionaryPopup(wordKey) {
+  const data = FullDictionary[wordKey];
+  if (!data) return;
+  AudioEngine.play('blip');
+  
+  let pop = document.getElementById('dict-popup');
+  if (!pop) {
+    pop = document.createElement('div');
+    pop.id = 'dict-popup';
+    pop.className = 'dict-popup';
+    document.body.appendChild(pop);
+  }
+
+  pop.innerHTML = `
+    <div class="dp-word">${wordKey} <span class="dp-pron">${data.pron}</span></div>
+    <div class="dp-ar">${data.ar}</div>
+    <div class="dp-def">${data.def}</div>
+    <button class="btn btn-dark btn-sm" onclick="document.getElementById('dict-popup').classList.remove('active')">اغلاق</button>
+  `;
+  pop.classList.add('active');
+}// PHASE 1: DATA ANALYSIS (CINEMATIC DIALOGUE)
+function setupPhase1(station, container, nextBtn) {
+  document.getElementById('g-phase-label').textContent = "PHASE 01 // ANALYSIS";
+  document.getElementById('g-phase-title').textContent = "تحليل البيانات واستخلاص المفردات";
+  document.getElementById('g-phase-sub').textContent = "اضغط على الكلمات الملونة لعرض الترجمة الفورية والقاموس الصوتي والمفاهيم.";
+  document.getElementById('ai-msg').textContent = "تنبيه: اقرأ حوار الاتصال المشفر المكتشف بعناية. انقر فوق المصطلحات التقنية المظللة لتحليل بنيتها اللغوية والمعجمية وتغذية قاعدة بياناتك.";
+
+  const dialogWrap = document.createElement('div');
+  dialogWrap.className = 'dialogue-container';
+
+  station.dialogue.forEach(d => {
+    const row = document.createElement('div');
+    row.className = 'dialogue-row';
+    
+    const label = document.createElement('div');
+    label.className = `dialogue-label ${d.speaker.toLowerCase() === 'handler' ? 'handler' : 'agent'}`;
+    label.textContent = d.speaker.toUpperCase();
+
+    const textEn = document.createElement('div');
+    textEn.className = 'dialogue-en';
+    textEn.appendChild(createTextWithTooltips(d.en));
+
+    const textAr = document.createElement('div');
+    textAr.className = 'dialogue-ar';
+    textAr.textContent = d.ar;
+
+    row.appendChild(label);
+    row.appendChild(textEn);
+    row.appendChild(textAr);
+    dialogWrap.appendChild(row);
+  });
+
+  container.appendChild(dialogWrap);
+  nextBtn.removeAttribute('disabled');
+}
+
+// PHASE 2: SECURITY GATE MATCHING (VOCABULARY MATCHING)
+function setupPhase2(station, container, nextBtn) {
+  document.getElementById('g-phase-label').textContent = "PHASE 02 // ACCESS GATE";
+  document.getElementById('g-phase-title').textContent = "مطابقة بوابة الأمان المعجمية";
+  document.getElementById('g-phase-sub').textContent = "قم بصلة كل كلمة إنجليزية بالترجمة العربية الصحيحة لفك تشفير مصفوفة المدخلات.";
+  document.getElementById('ai-msg').textContent = "نظام الحماية يطلب مطابقة المصطلحات. اختر كلمة إنجليزية ثم اختر معناها العربي الصحيح لتثبيت نقطة الاختراق.";
+
+  const matchWrap = document.createElement('div');
+  matchWrap.className = 'matching-container';
+
+  const vocabList = [...station.vocab];
+  const englishWords = shuffleArray([...vocabList]);
+  const arabicWords = shuffleArray([...vocabList]);
+
+  const engCol = document.createElement('div');
+  engCol.className = 'match-column';
+  const arCol = document.createElement('div');
+  arCol.className = 'match-column';
+
+  let selectedEngBtn = null;
+  let selectedArBtn = null;
+  let matchesSolved = 0;
+
+  englishWords.forEach(item => {
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-dark btn-match';
+    btn.textContent = item.en;
+    btn.dataset.en = item.en;
+    btn.onclick = () => {
+      AudioEngine.play('blip');
+      if (btn.classList.contains('matched')) return;
+      if (selectedEngBtn) selectedEngBtn.classList.remove('selected');
+      selectedEngBtn = btn;
+      btn.classList.add('selected');
+      checkMatch();
+    };
+    engCol.appendChild(btn);
+  });
+
+  arabicWords.forEach(item => {
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-dark btn-match';
+    btn.textContent = item.ar;
+    btn.dataset.en = item.en; // Store key relation
+    btn.onclick = () => {
+      AudioEngine.play('blip');
+      if (btn.classList.contains('matched')) return;
+      if (selectedArBtn) selectedArBtn.classList.remove('selected');
+      selectedArBtn = btn;
+      btn.classList.add('selected');
+      checkMatch();
+    };
+    arCol.appendChild(btn);
+  });
+
+  function checkMatch() {
+    if (selectedEngBtn && selectedArBtn) {
+      if (selectedEngBtn.dataset.en === selectedArBtn.dataset.en) {
+        AudioEngine.play('success');
+        selectedEngBtn.className = 'btn btn-match matched';
+        selectedArBtn.className = 'btn btn-match matched';
+        selectedEngBtn = null;
+        selectedArBtn = null;
+        matchesSolved++;
+        GameState.addVocabPoint(); // Core rule constraint: Add 1 point
+        
+        if (matchesSolved === vocabList.length) {
+          document.getElementById('ai-msg').textContent = "محرك الامتثال: تماثل المعطيات ناجح! تم فك تشفير مصفوفة المفردات. اضغط على التالي للانتقال لحقن الكود.";
+          nextBtn.removeAttribute('disabled');
+        }
+      } else {
+        AudioEngine.play('error');
+        selectedEngBtn.classList.remove('selected');
+        selectedArBtn.classList.remove('selected');
+        selectedEngBtn = null;
+        selectedArBtn = null;
+      }
+    }
+  }
+
+  matchWrap.appendChild(engCol);
+  matchWrap.appendChild(arCol);
+  container.appendChild(matchWrap);
+}
+
+// PHASE 3: SENTENCE INJECTION (WORD SCRAMBLE)
+function setupPhase3(station, container, nextBtn, extraBtn) {
+  document.getElementById('g-phase-label').textContent = "PHASE 03 // INJECTION";
+  document.getElementById('g-phase-title').textContent = "حقن الشيفرة النحوية (ترتيب الجملة)";
+  document.getElementById('g-phase-sub').textContent = station.scramblePrompt;
+  document.getElementById('ai-msg').textContent = "النظام يطلب بنية نحوية سليمة لتمرير الحزم البرمجية. رتب الكلمات بالأسفل لتكوين الجملة القياسية للمخدم.";
+
+  const scrambleWrap = document.createElement('div');
+  scrambleWrap.className = 'scramble-container';
+
+  const zoneTarget = document.createElement('div');
+  zoneTarget.className = 'scramble-target panel';
+  zoneTarget.innerHTML = `<div class="scramble-placeholder">اسحب الكلمات أو انقر عليها هنا لبناء الشيفرة...</div>`;
+
+  const zoneSource = document.createElement('div');
+  zoneSource.className = 'scramble-source';
+
+  selectedWordsForScramble = [];
+  const wordsArray = shuffleArray([...station.scrambleWords]);
+
+  wordsArray.forEach((w, idx) => {
+    const chip = document.createElement('button');
+    chip.className = 'btn btn-dark btn-chip';
+    chip.textContent = w;
+    chip.dataset.word = w;
+    chip.dataset.idx = idx;
+
+    chip.onclick = () => {
+      AudioEngine.play('blip');
+      if (!selectedWordsForScramble.includes(chip)) {
+        selectedWordsForScramble.push(chip);
+        zoneSource.removeChild(chip);
+        updateTargetZone();
+      }
+    };
+    zoneSource.appendChild(chip);
+  });
+
+  function updateTargetZone() {
+    if (selectedWordsForScramble.length === 0) {
+      zoneTarget.innerHTML = `<div class="scramble-placeholder">اسحب الكلمات أو انقر عليها هنا لبناء الشيفرة...</div>`;
+      return;
+    }
+    zoneTarget.innerHTML = '';
+    selectedWordsForScramble.forEach((chip, index) => {
+      const clone = document.createElement('span');
+      clone.className = 'vocab-chip clickable-chip';
+      clone.textContent = chip.dataset.word;
+      clone.onclick = () => {
+        AudioEngine.play('blip');
+        selectedWordsForScramble.splice(index, 1);
+        zoneSource.appendChild(chip);
+        updateTargetZone();
+        nextBtn.setAttribute('disabled', 'true');
+      };
+      zoneTarget.appendChild(clone);
+    });
+
+    // Automatically evaluate full sentence formulation length
+    if (selectedWordsForScramble.length === wordsArray.length) {
+      const compiled = selectedWordsForScramble.map(c => c.dataset.word).join(' ');
+      if (compiled.toLowerCase() === station.scrambleCorrect.toLowerCase()) {
+        AudioEngine.play('success');
+        document.getElementById('ai-msg').textContent = "بروتوكول الحقن: تمت صياغة الجملة النحوية بدقة فائقة! تم قبول الكود وتعديل حائط الحماية. اضغط التالي لخطوة التشفير النهائية.";
+        nextBtn.removeAttribute('disabled');
+      } else {
+        AudioEngine.play('error');
+        document.getElementById('ai-msg').textContent = "تحذير: خطأ في صياغة الكود النحوي. الهيكل غير ممتثل للبروتوكولات المطلوبة. يرجى مراجعة الترتيب وإعادة المحاولة.";
+      }
+    }
+  }
+
+  // Show clear button as the custom action
+  extraBtn.classList.remove('hidden');
+  extraBtn.textContent = "⟲ تفريغ اللوحة";
+  extraBtn.onclick = () => {
+    AudioEngine.play('blip');
+    selectedWordsForScramble = [];
+    zoneSource.innerHTML = '';
+    wordsArray.forEach((w, idx) => {
+      const chip = document.createElement('button');
+      chip.className = 'btn btn-dark btn-chip';
+      chip.textContent = w;
+      chip.dataset.word = w;
+      chip.dataset.idx = idx;
+      chip.onclick = () => {
+        AudioEngine.play('blip');
+        if (!selectedWordsForScramble.includes(chip)) {
+          selectedWordsForScramble.push(chip);
+          zoneSource.removeChild(chip);
+          updateTargetZone();
+        }
+      };
+      zoneSource.appendChild(chip);
+    });
+    updateTargetZone();
+    nextBtn.setAttribute('disabled', 'true');
+  };
+
+  scrambleWrap.appendChild(zoneTarget);
+  scrambleWrap.appendChild(zoneSource);
+  container.appendChild(scrambleWrap);
+}
+
+// PHASE 4: TIME-BOUND DECRYPTION CRUNCH (3 QUESTIONS TESTS)
+function setupPhase4(station, container, nextBtn) {
+  currentQuizIndex = 0;
+  document.getElementById('g-phase-label').textContent = "PHASE 04 // FINAL CRUNCH";
+  document.getElementById('g-phase-title').textContent = "فك التشفير النهائي والاختبار المنهجي";
+  document.getElementById('g-phase-sub').textContent = `أجب عن الـ 3 أسئلة التأكيدية لاختراق السيكتور بالكامل وحصد نقاط القواعد الرسمية.`;
+  
+  runQuizLoop(station, container, nextBtn);
+}
+
+function runQuizLoop(station, container, nextBtn) {
+  container.innerHTML = '';
+  if (currentQuizIndex >= station.quiz.length) {
+    AudioEngine.play('success');
+    document.getElementById('ai-msg').textContent = "اكتمل الاختراق بنجاح! تم تحييد القطاع، واستخراج الملفات السرية بالكامل وحفظها بالشبكة الذكية.";
+    container.innerHTML = `
+      <div class="success-panel panel-glow" style="text-align:center; padding: 2rem;">
+        <div style="font-size: 3rem; margin-bottom: 1rem;">🏆</div>
+        <h3>تم فك تشفير القطاع ${station.code} بنجاح!</h3>
+        <p style="color:var(--text-dim); margin-top:0.5rem;">لقد اجتزت الاختبار الشامل للمحطة وتغلبت على جدار الحماية بنجاح.</p>
+      </div>
+    `;
+    nextBtn.textContent = "⚙ إنهاء وتثبيت المهمة";
+    nextBtn.removeAttribute('disabled');
+    return;
+  }
+
+  const qData = station.quiz[currentQuizIndex];
+  document.getElementById('ai-msg').textContent = `جاري حل السؤال رقم (${currentQuizIndex + 1} / 3) لتجاوز خطوط الدفاع الستائرية...`;
+
+  const quizWrap = document.createElement('div');
+  quizWrap.className = 'quiz-container';
+
+  const qTitle = document.createElement('div');
+  qTitle.className = 'quiz-question';
+  qTitle.textContent = `${currentQuizIndex + 1}. ${qData.q}`;
+  quizWrap.appendChild(qTitle);
+
+  const optsWrap = document.createElement('div');
+  optsWrap.className = 'quiz-options';
+
+  qData.a.forEach((opt, oIdx) => {
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-dark btn-opt';
+    btn.textContent = opt;
+    btn.onclick = () => {
+      // Disable further inputs for this step to maintain strict game structure
+      document.querySelectorAll('.btn-opt').forEach(b => b.setAttribute('disabled', 'true'));
+      
+      if (oIdx === qData.c) {
+        AudioEngine.play('success');
+        btn.className = 'btn btn-opt correct';
+        GameState.addGrammarPoint(); // Add 1 point per correct assessment tracking rule
+        setTimeout(() => {
+          currentQuizIndex++;
+          runQuizLoop(station, container, nextBtn);
+        }, 1200);
+      } else {
+        AudioEngine.play('error');
+        btn.className = 'btn btn-opt wrong';
+        // Highlight correct option automatically for programmatic instructional design
+        document.querySelectorAll('.btn-opt')[qData.c].classList.add('correct');
+        setTimeout(() => {
+          runQuizLoop(station, container, nextBtn); // Reload same index for retrieval retry loop
+        }, 2000);
+      }
+    };
+    optsWrap.appendChild(btn);
+  });
+
+  quizWrap.appendChild(optsWrap);
+  container.appendChild(quizWrap);
+}
+
+// UTILITY SHUFFLE ARRAY (Fisher-Yates Algorithm)
+function shuffleArray(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
+}// 1. ATTACH ALL CORE EVENT LISTENERS
+document.addEventListener('DOMContentLoaded', () => {
+  // Load saved progress from Local Storage immediately
+  GameState.load();
+
+  // --- INTRO VIEW BUTTONS ---
+  document.getElementById('start-btn').addEventListener('click', () => {
+    showView('map-view');
+  });
+
+  document.getElementById('resume-btn-intro').addEventListener('click', () => {
+    showView('map-view');
+  });
+
+  document.getElementById('reset-btn').addEventListener('click', () => {
+    if (confirm('⚠️ تحذير أمني: هل أنت متأكد من مسح جميع السجلات ونقاط الخبرة وإعادة ضبط الوكالة؟')) {
+      GameState.reset();
+      showView('intro-view');
+    }
+  });
+
+  // --- MAP VIEW BUTTONS ---
+  document.getElementById('map-back-btn').addEventListener('click', () => {
+    showView('intro-view');
+  });
+
+  document.getElementById('map-start-btn').addEventListener('click', () => {
+    startSelectedStation();
+  });
+
+  // --- SCENARIO VIEW BUTTONS ---
+  document.getElementById('sc-back-btn').addEventListener('click', () => {
+    showView('map-view');
+  });
+
+  document.getElementById('sc-begin-btn').addEventListener('click', () => {
+    launchGameplay();
+  });
+
+  // --- GAMEPLAY PHASE ACTIONS ---
+  document.getElementById('abort-btn').addEventListener('click', () => {
+    if (confirm('✕ هل تريد إلغاء المهمة الحالية والعودة إلى خريطة توزيع المحطات؟ سيتعين عليك بدء المحطة من جديد.')) {
+      showView('map-view');
+    }
+  });
+
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.addEventListener('click', () => {
+    AudioEngine.play('blip');
+    
+    if (currentPhase < 4) {
+      // Advance through sequential phase flow
+      currentPhase++;
+      loadPhase();
+    } else {
+      // Phase 4 complete -> Trigger official persistence lock
+      const station = maps.find(m => m.id === GameState.currentStationId);
+      GameState.unlockNextStation();
+      
+      // Reset map selection variables
+      GameState.selectedStationIdInMap = null;
+      document.getElementById('map-detail-content').classList.add('hidden');
+      document.getElementById('map-detail-empty').classList.remove('hidden');
+      
+      // Route back to base map layout
+      showView('map-view');
+      // Update text to original for next sessions
+      nextBtn.textContent = "التالي ◈";
+    }
+  });
+
+  // --- HINT DIALOGUE BUTTON ---
+  document.getElementById('hint-btn').addEventListener('click', () => {
+    const station = maps.find(m => m.id === GameState.currentStationId);
+    if (!station) return;
+    AudioEngine.play('blip');
+
+    if (currentPhase === 1) {
+      alert(`💡 تلميح التحليل: ركز على الكلمات المظللة. الحوار يعرض لك استخدامات الكلمات في بيئة سيبرانية واقعية.`);
+    } else if (currentPhase === 2) {
+      alert(`💡 تلميح المطابقة:\n` + station.vocab.map(v => `• ${v.en} = ${v.ar}`).join('\n'));
+    } else if (currentPhase === 3) {
+      alert(`💡 تلميح البنية النحوية:\nالشيفرة الصحيحة تبدأ بـ: "${station.scrambleCorrect.split(' ').slice(0, 2).join(' ')}..."`);
+    } else if (currentPhase === 4) {
+      alert(`💡 تلميح الحماية:\n${station.grammarRule}`);
+    }
+  });
+
+  // --- GLOBAL CLOSE FOR FLOATING POPUPS ---
+  document.addEventListener('click', (e) => {
+    const pop = document.getElementById('dict-popup');
+    if (pop && pop.classList.contains('active')) {
+      if (!e.target.closest('.dict-popup') && !e.target.closest('.word-tooltip')) {
+        pop.classList.remove('active');
+      }
+    }
+  });
+
+  // Trigger default view initialization
+  showView('intro-view');
+});
+</script></body></html>
